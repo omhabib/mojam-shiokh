@@ -358,6 +358,122 @@ body{transition:background .4s ease,color .3s ease}
 /* شريط التمرير */
 ::-webkit-scrollbar-thumb{background:var(--b1)}
 ::-webkit-scrollbar-thumb:hover{background:var(--gold3)}
+
+/* ═══════════ ✦ الجوّال والشاشات الصغيرة ✦ ═══════════ */
+.menu-btn,.nav-overlay{display:none}
+@media screen and (max-width:820px){
+  /* القائمة الجانبية: تُفتح بزر وتُغلق بالاختيار أو باللمس خارجها */
+  .sidebar{position:fixed;top:0;right:0;bottom:0;width:min(290px,84vw);height:auto;z-index:60;
+    visibility:hidden;transform:translateX(100%);transition:transform .25s ease,visibility .25s;overscroll-behavior:contain;
+    padding-bottom:env(safe-area-inset-bottom)}
+  .nav-open .sidebar{visibility:visible;transform:none}
+  .nav-overlay{display:block;position:fixed;inset:0;z-index:55;background:rgba(42,35,24,.45);opacity:0;pointer-events:none;transition:opacity .25s}
+  .nav-open .nav-overlay{opacity:1;pointer-events:auto}
+  body.nav-open{overflow:hidden}
+  .nav-item{padding:13px 18px;font-size:15px}
+  .nav-section,.nav-badge,.sb-st .l{font-size:11px}
+  .sb-brand p{font-size:11px;white-space:normal}
+
+  /* الشريط العلوي: سطر للعنوان وسطر للبحث */
+  .topbar{height:auto;flex-wrap:wrap;gap:8px 10px;padding:9px 12px}
+  .menu-btn{display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex-shrink:0;border-radius:12px;
+    border:1px solid var(--b1);background:var(--bg4);color:var(--gold1);font-size:20px;line-height:1;cursor:pointer}
+  .topbar-title{min-width:0;font-size:19px}
+  .topbar .search-wrap{order:5;flex:1 0 100%;max-width:none}
+  .content{padding:14px 12px calc(28px + env(safe-area-inset-bottom));overflow:visible}
+
+  /* مقاسات اللمس، و16px تمنع تكبير iPhone للصفحة عند الكتابة */
+  input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}
+  .btn,.f-btn,.vbtn,.dtt-btn,.detail-back{min-height:40px}
+  .btn{justify-content:center}
+  .btn-sm,.btn-xs,.f-btn,.vbtn,.dtt-btn{font-size:13px!important}
+  .btn-xs{min-height:36px;padding:4px 12px!important}
+  .multi-item .mi-del{min-width:40px;min-height:36px}
+  .modal-close{width:40px;height:40px;top:14px;left:14px}
+  .badge,.f-label,.res-count,.td-sub,.s-card-sub,.report-card .rc-s,.detail-field-label,.fg label,.akhz-meta,.riwaya-item-meta,.ih-meta,.ih-note,.ih-date-item{font-size:12px}
+  .detail-field-val,.akhz-content{font-size:15px}
+
+  /* الحروف والتصفية: صف واحد يُسحب بالإصبع */
+  .filter-bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-12px;padding:2px 12px 6px}
+  .filter-bar::-webkit-scrollbar{display:none}
+  .filter-bar>*{flex-shrink:0}
+  #letter-bar .f-btn,#sh-letter-bar .f-btn{min-width:42px!important;font-size:15px!important}
+  .toolbar-r{flex-wrap:wrap}
+  .toolbar .res-count{order:9;flex:1 0 100%;background:none;border:none;padding:0 2px}
+  .s-card-sub{line-height:1.8}
+
+  /* بطاقات الشيوخ: صورة جانبية ليظهر عدد أكبر في الشاشة */
+  .s-grid{grid-template-columns:1fr;gap:10px}
+  .s-card{display:grid;grid-template-columns:92px minmax(0,1fr)}
+  .s-card:hover,.report-card:hover,.ih-card:hover{transform:none}
+  .s-card-img{grid-row:1/3;height:100%;min-height:118px;border-bottom:none;border-left:1px solid var(--b2)}
+  .s-card-body{padding:12px 12px 6px}
+  .s-card-name{font-size:17px}
+  .s-card-badges{margin-bottom:0}
+  .s-card-actions{border-top:none;padding:4px 12px 12px}
+  .s-card-actions .btn{flex:1;padding-inline:4px}
+
+  /* الجداول الطويلة تصير بطاقات */
+  .tbl-wrap{overflow-x:auto}
+  #s-table table,#s-table tbody,#tbl-sh table,#tbl-sh tbody,#adv-results table,#adv-results tbody{display:block}
+  #s-table thead,#tbl-sh thead,#adv-results thead{display:none}
+  #s-table tr,#tbl-sh tr{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px;border-bottom:1px solid var(--b2)}
+  #adv-results tr{display:block;padding:12px;border-bottom:1px solid var(--b2)}
+  #s-table td,#tbl-sh td,#adv-results td{display:block;padding:0;border:none;min-width:0}
+  #s-table td:first-child,#tbl-sh td:first-child,#adv-results td:first-child{display:none}
+  #s-table td:nth-child(n+3),#tbl-sh td:nth-child(n+5){grid-column:2/-1}
+  #tbl-sh td:nth-child(5)::before{content:'م: '}
+  #tbl-sh td:nth-child(6)::before{content:'و: '}
+  #s-table td:last-child,#tbl-sh td:last-child{margin-top:6px}
+  #tbl-sh td:nth-child(5),#tbl-sh td:nth-child(6){font-size:12px!important}
+  #s-table td:last-child .btn,#tbl-sh td:last-child .btn{flex:1}
+  #adv-results td>div{max-width:none!important}
+  #adv-results td:last-child{margin-top:8px}
+  .td-name{font-size:17px}
+  tr:hover td{background:none}
+
+  /* صفحة الشيخ */
+  .detail-hdr{padding:9px 12px;gap:10px}
+  .detail-hdr-name{font-size:17px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .detail-body{padding:16px 12px calc(36px + env(safe-area-inset-bottom))}
+  .detail-hero{gap:14px;margin-bottom:18px;flex-wrap:nowrap}
+  .detail-photo{width:104px;height:126px}
+  .detail-info{min-width:0}
+  .detail-name{font-size:21px}
+  .detail-actions-bar{display:grid;grid-template-columns:1fr 1fr;margin-bottom:18px}
+  .detail-actions-bar .btn{white-space:normal;padding-inline:8px}
+  .detail-sec{padding:14px 12px}
+  .detail-sec-title{flex-wrap:wrap;font-size:17px}
+  .detail-grid-2{grid-template-columns:1fr;gap:8px}
+  .riwaya-item{flex-wrap:wrap;gap:8px}
+  .riwaya-item-name{flex:1 1 100%;font-size:16px}
+  .riwaya-item>div:nth-child(3){flex:1 1 100%;padding:8px 0 0!important}
+  .riwaya-item>.btn-danger{margin:0!important}
+  .detail-field-val,.akhz-content,.ih-note,#d-tarjama-content,#d-tarjama-content-sh,#d-riwaya-anhu-content{overflow-wrap:anywhere}
+
+  /* النوافذ والنماذج */
+  .modal{width:100%!important;max-width:100vw;max-height:100vh;max-height:100dvh;border-radius:18px;padding:20px 14px calc(20px + env(safe-area-inset-bottom))}
+  .modal h3{padding-left:46px;font-size:19px}
+  .modal-footer{flex-wrap:wrap}
+  .modal-footer .btn{flex:1}
+  .frow,.frow.tri{grid-template-columns:1fr;gap:0}
+  .frow .fg{min-width:0}
+  .date-group{flex-wrap:wrap}
+  .date-group .fg{flex:1 1 90px;min-width:0}
+  .mujaz-grid{grid-template-columns:1fr 1fr}
+  .mujaz-opt{padding:11px 8px;font-size:14px}
+  [style*="1fr 1fr 1fr 1fr"]{grid-template-columns:1fr 1fr!important}
+
+  /* بقية الصفحات */
+  .report-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .report-card{padding:14px 8px}
+  .ih-card{padding:14px 12px;gap:10px}
+  .ih-name{font-size:17px}
+  .names-hdr,.names-add{flex-wrap:wrap;gap:10px}
+  .names-add{flex:1 1 100%}
+  #ig-new-name{flex:1;width:auto!important;min-width:0}
+  .toast{width:max-content;max-width:92vw;bottom:calc(22px + env(safe-area-inset-bottom));text-align:center}
+}
 </style>
 </head>
 <body>
@@ -391,7 +507,8 @@ try{ localStorage.removeItem('theme'); }catch(e){}
 <div class="app">
 
 <!-- SIDEBAR -->
-<div class="sidebar">
+<div class="nav-overlay" onclick="toggleNav(false)"></div>
+<div class="sidebar" id="sidebar">
   <div class="sb-brand">
     <span class="sb-brand-icon">📜</span>
     <h1>فيض الإله<br>في معجم شيوخ ابن حبيب الله</h1>
@@ -423,6 +540,7 @@ try{ localStorage.removeItem('theme'); }catch(e){}
 <!-- MAIN -->
 <div class="main">
   <div class="topbar">
+    <button class="menu-btn" id="menu-btn" aria-label="القائمة" aria-controls="sidebar" aria-expanded="false" onclick="toggleNav()">☰</button>
     <div class="topbar-title" id="topbar-title">معجم الشيوخ</div>
     <div class="search-wrap">
       <input class="search-inp" id="search-inp" type="text" placeholder="ابحث بالاسم..." oninput="onSearch(this.value)">
@@ -644,9 +762,9 @@ try{ localStorage.removeItem('theme'); }catch(e){}
       </div>
 
       <div style="background:var(--bg6);border:1px solid var(--b2);border-radius:var(--r3);padding:20px">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div class="names-hdr" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
           <p style="font-family:var(--font-d);font-size:16px;color:var(--gold1);margin:0">قائمة طالبي الإجازة <span style="color:var(--gold4);font-size:13px" id="ig-names-count"></span></p>
-          <div style="display:flex;gap:8px;align-items:center">
+          <div class="names-add" style="display:flex;gap:8px;align-items:center">
             <input type="text" id="ig-new-name" placeholder="أضف اسمًا جديدًا..." style="width:260px;font-size:13px">
             <button class="btn btn-gold btn-sm" onclick="addIstidaaName()">+ أضف</button>
           </div>
@@ -1609,6 +1727,14 @@ const pageTitles = {
   reports:'التقارير',search:'البحث المتقدم'
 };
 
+// قائمة الجوّال: تُغلق عند اختيار أي بند منها
+function toggleNav(open) {
+  const on = document.body.classList.toggle('nav-open', open);
+  document.getElementById('menu-btn').setAttribute('aria-expanded', on);
+}
+document.getElementById('sidebar').addEventListener('click', e => { if (e.target.closest('.nav-item')) toggleNav(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') toggleNav(false); });
+
 function showPage(id, el) {
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.getElementById('page-'+id).classList.add('active');
@@ -1782,7 +1908,7 @@ function renderTable(data, q='') {
   let html=`<table><thead><tr><th style="width:30px">#</th><th style="width:44px">صورة</th><th style="width:220px">الشيخ</th><th>التواريخ</th><th style="width:160px">إجراء</th></tr></thead><tbody>`;
   data.forEach((s,i)=>{
     const imgH=s.photo_url&&s.photo_url.trim()
-      ?`<img class="av" src="${esc(s.photo_url)}" onclick="viewImg('${esc(s.photo_url)}')" onerror="this.outerHTML='<div class=av-ph><svg viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg" width="22" height="28"><ellipse cx="50" cy="38" rx="24" ry="26" fill="#c9a227" opacity="0.4"/><ellipse cx="50" cy="110" rx="42" ry="35" fill="#c9a227" opacity="0.4"/></svg></div>'">`
+      ?`<img class="av" src="${esc(s.photo_url)}" onclick="viewImg('${esc(s.photo_url)}')" onerror="this.outerHTML='<div class=av-ph>🧑‍🏫</div>'">`
       :`<div class="av-ph" onclick="openDetail(${s.id})"><svg viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg" width="22" height="28"><ellipse cx="50" cy="38" rx="24" ry="26" fill="#c9a227" opacity="0.4"/><ellipse cx="50" cy="110" rx="42" ry="35" fill="#c9a227" opacity="0.4"/></svg></div>`;
     const nameH=q?hlText(esc(s.name_short||''),q):esc(s.name_short||'');
     const birthStr=s.birth_date?[s.birth_day,s.birth_month,s.birth_date,s.birth_type].filter(Boolean).join(' '):'—';
@@ -2559,7 +2685,7 @@ async function editAkhz(id) {
   const modal = document.createElement('div');
   modal.className = 'modal-overlay';
   modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:10000;display:flex;align-items:center;justify-content:center';
-  modal.innerHTML = `<div style="background:var(--dark1);border:1px solid var(--gold2);border-radius:12px;padding:20px;max-width:550px;width:90%;max-height:90vh;overflow-y:auto">
+  modal.innerHTML = `<div style="background:var(--bg5);border:1px solid var(--gold2);border-radius:12px;padding:20px;max-width:550px;width:90%;max-height:90vh;overflow-y:auto">
     <h3 style="color:var(--gold1);margin-bottom:12px;text-align:right">✏️ تعديل الأخذ</h3>
     ${html}
     <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end">
