@@ -333,6 +333,21 @@ body{transition:background .4s ease,color .3s ease}
 .report-card:hover,.ih-card:hover{box-shadow:var(--sh2)}
 .report-card{background:var(--bg6)}
 
+/* ربط الترجمة والتاريخ المقابل */
+.vt-conv{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:2px 0 10px;font-size:13px;color:var(--cream2)}
+.vt-mini{background:none;border:1px solid var(--b1);border-radius:var(--r1);color:var(--gold2);font-size:11px;padding:2px 8px;cursor:pointer;font-family:inherit}
+.vt-eq{color:var(--cream3);font-size:13px}
+.vt-item{border:1px solid var(--b1);border-radius:var(--r2);padding:12px;margin-bottom:10px}
+.vt-h{font-weight:700;color:var(--cream1,var(--cream2));margin-bottom:6px}
+.vt-opt{display:flex;align-items:center;gap:8px;cursor:pointer;padding:4px 0;flex-wrap:wrap}
+.vt-opt input{width:auto;flex:none}
+.vt-row{display:flex;gap:10px;align-items:flex-start;margin-top:6px;font-size:14px;line-height:1.9}
+.vt-row>span{flex:none;width:44px;color:var(--cream3);font-size:12px;padding-top:3px}
+.vt-row>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.vt-row textarea{width:100%;min-height:64px;font:16px/1.9 var(--font-d);color:var(--cream1,var(--cream2));background:var(--bg3);border:1px solid var(--b1);border-radius:var(--r1);padding:6px 10px}
+.vt-old{color:var(--cream3)}
+.vt-note{font-size:12.5px;color:var(--cream3);line-height:1.8;margin:0 0 10px}
+
 /* مرفقات Google Drive */
 .gd-tile{display:inline-flex;align-items:center;gap:6px;background:var(--bg3);border:1px solid var(--b1);border-radius:var(--r1);padding:6px 10px;cursor:pointer;max-width:220px;vertical-align:middle}
 .gd-tile:hover{border-color:var(--gold2)}
@@ -953,6 +968,7 @@ try{ localStorage.removeItem('theme'); }catch(e){}
       <div class="fg"><label>السنة</label><input type="text" id="ms-byear" placeholder="١٣٥٠"></div>
     </div>
   </div>
+  <div class="vt-conv"><button type="button" class="btn btn-ghost btn-sm" onclick="vtConvertClick('ms','birth')">⇄ التاريخ المقابل تقريبًا</button> <span id="ms-birth-conv"></span></div>
   <input type="hidden" id="ms-btype" value="هجري">
 
   <div class="fsep">🕊️ الوفاة</div>
@@ -973,6 +989,7 @@ try{ localStorage.removeItem('theme'); }catch(e){}
     </div>
   </div>
   <div class="fg"><label>تفاصيل الوفاة</label><input type="text" id="ms-ddesc" placeholder="صلي عليه بجامع..."></div>
+  <div class="vt-conv"><button type="button" class="btn btn-ghost btn-sm" onclick="vtConvertClick('ms','death')">⇄ التاريخ المقابل تقريبًا</button> <span id="ms-death-conv"></span></div>
   <input type="hidden" id="ms-dtype" value="هجري">
 
   <div class="fsep">📝 الترجمة والملاحظات</div>
@@ -1313,6 +1330,7 @@ try{ localStorage.removeItem('theme'); }catch(e){}
       <div class="fg"><label>السنة</label><input type="text" id="ssh-byear" placeholder="١٣٥٠"></div>
     </div>
   </div>
+  <div class="vt-conv"><button type="button" class="btn btn-ghost btn-sm" onclick="vtConvertClick('ssh','birth')">⇄ التاريخ المقابل تقريبًا</button> <span id="ssh-birth-conv"></span></div>
   <input type="hidden" id="ssh-btype" value="هجري">
 
   <div class="fsep">🕊️ الوفاة</div>
@@ -1333,6 +1351,7 @@ try{ localStorage.removeItem('theme'); }catch(e){}
     </div>
   </div>
   <div class="fg"><label>تفاصيل الوفاة</label><input type="text" id="ssh-ddesc" placeholder="صلي عليه بجامع..."></div>
+  <div class="vt-conv"><button type="button" class="btn btn-ghost btn-sm" onclick="vtConvertClick('ssh','death')">⇄ التاريخ المقابل تقريبًا</button> <span id="ssh-death-conv"></span></div>
   <input type="hidden" id="ssh-dtype" value="هجري">
 
   <div class="fsep">📝 الترجمة والملاحظات</div>
@@ -1448,6 +1467,21 @@ try{ localStorage.removeItem('theme'); }catch(e){}
 </div>
 
 <div class="toast" id="toast"></div>
+
+<!-- ═══════ MODAL: مراجعة الربط بين الحقول والترجمة ═══════ -->
+<div class="modal-bg" id="modal-vitals" style="z-index:100000">
+<div class="modal" style="width:640px">
+  <button class="modal-close" onclick="vtDone&&vtDone('back')">✕</button>
+  <h3>🔗 ربط الحقول بالترجمة</h3>
+  <p class="vt-note">راجع ما سيتغير تبعًا لتعديلك، ولك أن تعدل النص هنا. ولا يُحفظ إلا ما اخترته.</p>
+  <div id="vt-list"></div>
+  <div class="modal-footer" style="flex-wrap:wrap">
+    <button class="btn btn-ghost" onclick="vtDone&&vtDone('back')">رجوع</button>
+    <button class="btn btn-soft" onclick="vtDone&&vtDone('skip')">احفظ تعديلي وحده</button>
+    <button class="btn btn-gold" onclick="vtDone&&vtDone('ok')">احفظ مع المحدد ←</button>
+  </div>
+</div>
+</div>
 
 <script>
 // ═══════════════════════════════
@@ -1587,10 +1621,10 @@ function fillDaySelect(numSelId, type) {
   const sel = document.getElementById(numSelId);
   if (!sel) return;
   const max = type==='ميلادي' ? 31 : 30;
-  const cur = sel.value;
+  const cur = arNum(sel.value);
   let opts = '<option value="">—</option>';
   for(let i=1;i<=max;i++){
-    opts += `<option${String(i)===cur?' selected':''}>${i}</option>`;
+    opts += `<option${arNum(i)===cur?' selected':''}>${arNum(i)}</option>`;
   }
   sel.innerHTML = opts;
 }
@@ -2273,11 +2307,11 @@ async function openDetail(id) {
   const basicGrid = document.getElementById('d-basic-grid');
   const fields=[
     ['الاسم الكامل',s.name_full],['مفتاح الترتيب',s.sort_key],
-    ['مكان الميلاد',s.birth_place],['تاريخ الميلاد',[s.birth_day,s.birth_month,s.birth_date,s.birth_type].filter(Boolean).join(' ')],
-    ['مكان الوفاة',s.death_place],['تاريخ الوفاة',[s.death_day,s.death_month,s.death_date,s.death_type].filter(Boolean).join(' ')],
+    ['مكان الميلاد',s.birth_place],['تاريخ الميلاد',[s.birth_day,s.birth_month,s.birth_date,s.birth_type].filter(Boolean).join(' '),vtConvBtn(s,'birth')],
+    ['مكان الوفاة',s.death_place],['تاريخ الوفاة',[s.death_day,s.death_month,s.death_date,s.death_type].filter(Boolean).join(' '),vtConvBtn(s,'death')],
     ['تفاصيل الوفاة',s.death_detail],['ملاحظات',s.notes]
   ].filter(([,v])=>v&&v.trim());
-  basicGrid.innerHTML = fields.map(([l,v])=>{const rv=renderRefs(v);return `<div class="detail-field"><div class="detail-field-label">${l}</div><div class="detail-field-val">${rv.html}${rv.fnHtml}</div></div>`;}).join('');
+  basicGrid.innerHTML = fields.map(([l,v,x])=>{const rv=renderRefs(v);return `<div class="detail-field"><div class="detail-field-label">${l}</div><div class="detail-field-val">${rv.html}${x||''}${rv.fnHtml}</div></div>`;}).join('');
 
   // riwaya anhu
   const riwAnhuSec = document.getElementById('d-sec-riwaya-anhu');
@@ -2487,6 +2521,323 @@ async function deleteFromDetail() {
 }
 
 // ═══════════════════════════════
+// ربط الولادة والوفاة بالترجمة المطولة، في الاتجاهين
+// يقرأ عبارة الولادة أو الوفاة من النص، ويقارنها بالحقول، ويقترح التعديل. ولا يُحفظ شيء إلا بعد عرضه
+// ═══════════════════════════════
+const VT_MONTHS = [
+  ['محرم(?: الحرام)?','محرم','ه'],['صفر(?: الخير)?','صفر','ه'],['ربيع الاول','ربيع الأول','ه'],['ربيع (?:الاخر|الثاني)','ربيع الآخر','ه'],
+  ['جمادي (?:الاولي|الاول)','جمادى الأولى','ه'],['جمادي (?:الاخره|الاخر|الثانيه|الثاني)','جمادى الآخرة','ه'],['رجب(?: الفرد)?','رجب','ه'],['شعبان(?: المعظم)?','شعبان','ه'],
+  ['رمضان(?: المبارك)?','رمضان','ه'],['شوال(?: المكرم)?','شوال','ه'],['ذ[وي] القعده(?: الحرام)?','ذو القعدة','ه'],['ذ[وي] الحجه(?: الحرام)?','ذو الحجة','ه'],
+  ['يناير|كانون الثاني','يناير','م'],['فبراير|شباط','فبراير','م'],['مارس|اذار','مارس','م'],['ابريل|نيسان','أبريل','م'],['مايو|ايار','مايو','م'],['يونيو|يونيه|حزيران','يونيو','م'],
+  ['يوليو|يوليه|تموز','يوليو','م'],['اغسطس','أغسطس','م'],['سبتمبر|ايلول','سبتمبر','م'],['اكتوبر|تشرين الاول','أكتوبر','م'],['نوفمبر|تشرين الثاني','نوفمبر','م'],['ديسمبر|كانون الاول','ديسمبر','م']
+];
+const VT_WD = {'سبت':'السبت','احد':'الأحد','اثنين':'الاثنين','ثلاثاء':'الثلاثاء','اربعاء':'الأربعاء','خميس':'الخميس','جمعه':'الجمعة'};
+const VT_ORD = (() => {
+  const u = ['الاول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع'], o = {};
+  u.forEach((w,i) => { o[w] = i+1; o[(i ? w : 'الحادي')+' عشر'] = i+11; o[(i ? w : 'الحادي')+' والعشرين'] = i+21; });
+  o['العاشر'] = 10; o['العشرين'] = 20; o['الثلاثين'] = 30; o['غره'] = 1; o['عشري'] = 20;
+  Object.keys(o).forEach(w => { if (w.startsWith('ال')) o['لل'+w.slice(2)] = o[w]; }); return o;
+})();
+const VT_TIME = '(?:(?:قبيل|بعد|عقب|عند) )?(?:(?:صلاه )?(?:صباح|فجر|ضحوه|ضحي|ظهر|عصر|مغرب|عشاء|عشيه|مساء) )';
+const VT_ORDRE = Object.keys(VT_ORD).sort((a,b) => b.length-a.length).join('|');
+const VT_WDRE = '(?:ال)?(?:'+Object.keys(VT_WD).join('|')+')';
+// الفراغات في الصيغة مرنة، وكل جزء له موضعه في النص
+const VT_DATE = '(?<day>(?<pfx>'+VT_TIME+'?(?:يوم |ليله )?)(?<wd>'+VT_WDRE+')[ ،]*(?:في )?)?(?:(?<num>\\d{1,2}|'+VT_ORDRE+') ?(?:من )?)?(?:(?:شهر )?(?<mon>'+VT_MONTHS.map(m=>m[0]).join('|')+')[ ،]*(?:\\([^)\\n]{1,60}\\) ?)?)?(?:من )?(?<yw>(?:سنه|عام|لسنه|لعام) )?(?<yr>\\d{4})(?!\\d)(?: ?(?<suf>هجريه|هجري|ه|ميلاديه|ميلادي|م)(?![ء-ي]))?';
+const VT_OK = (() => { try { new RegExp('(?<!a)b', 'd'); return true; } catch(e) { return false; } })(); // المتصفحات القديمة: يتوقف الربط ويبقى الحفظ
+const VT_VERB = !VT_OK ? {} : {
+  birth: new RegExp('(?<![ء-ي])(?:و|ف)?(?:ولدت?|مولدها?|ولادتها?|ولادته|مولده|ميلاده|ميلادها)(?![ء-ي])', 'g'),
+  death: new RegExp('(?<![ء-ي])(?:و|ف)?(?:توفيت?|وفاته|وفاتها|ماتت?|استشهد)(?![ء-ي])', 'g')
+};
+const VT_NEXT = /^(?: ?- ?[^-\n]{1,40}-| (?:كما|حسب) [^ ]+(?= ))?[ ،:\-]*(?:رحمها? الله[^ ]* )?[ ،:\-]*(?:قرب |اواخر |اوائل |اول |واحد |تقدير|متاثر|(?:ال)(?:سبت|احد|اثنين|ثلاثاء|اربعاء|خميس|جمعه)|في |ب[ء-ي«(\["]|سنه|عام |يوم|ليله|صباح|فجر|ضح|ظهر|عصر|مغرب|مساء|عشي|عند |بعد |قبل |قبيل |عقب |غره|تقريبا|بتاريخ|نحو|حوالي|حدود|الساعه|\d|«|\()/;
+const VT_STOP = !VT_OK ? null : new RegExp('\\n|\\.(?= |\\n|$)|(?<![ء-ي])(?:و|ف|ثم )?(?:قد )?(?:هو يروي|يروي|تروي|اجازني|اجازتني|اجاز|سمعت?|قرات?|صلي|دفن|ولدت?|توفيت?|نقل|تخرج|التحق|وهو|وهي)(?![ء-ي])', 'g');
+
+function vtNorm(t){
+  let s = ''; const map = [];
+  for (let i = 0; i < t.length; i++) {
+    let c = t[i];
+    if (/[\u064B-\u065F\u0670\u0640]/.test(c)) continue;
+    const d = '٠١٢٣٤٥٦٧٨٩'.indexOf(c), p = '۰۱۲۳۴۵۶۷۸۹'.indexOf(c);
+    if (d >= 0) c = String(d); else if (p >= 0) c = String(p);
+    else if ('أإآٱ'.includes(c)) c = 'ا'; else if (c === 'ى') c = 'ي'; else if (c === 'ة') c = 'ه';
+    else if ('گکپچژہھۃیےڑں–—'.includes(c)) c = 'ككبجزهههييرن--'['گکپچژہھۃیےڑں–—'.indexOf(c)];
+    else if (/[\u00A0\t]/.test(c)) c = ' ';
+    if (c === ' ' && s.endsWith(' ')) continue;
+    s += c; map.push(i);
+  }
+  map.push(t.length);
+  return { s, map };
+}
+const vtEnd = (n, t, e) => { let i = e ? n.map[e-1]+1 : 0; while (/[\u064B-\u065F\u0670\u0640]/.test(t[i]||'')) i++; return i; };
+const vtMonth = w => { const n = vtNorm(w||'').s.trim(); return n ? VT_MONTHS.find(m => new RegExp('^(?:'+m[0]+')$').test(n)) || null : null; };
+function vtDay(str){ // «صباح يوم الجمعة ٢٧» ← اليوم والعدد
+  const n = vtNorm(str||'').s.trim(), w = Object.keys(VT_WD).find(k => n.includes(k)) || '';
+  const m = n.match(new RegExp('(?:^| )(\\d{1,2}|'+VT_ORDRE+')$'));
+  return { wd: w ? VT_WD[w] : '', num: m ? (VT_ORD[m[1]] || +m[1]) : 0 };
+}
+function vtFields(r, k){
+  const d = vtDay(r[k+'_day']), m = vtMonth(r[k+'_month']);
+  const y = +vtNorm(String(r[k+'_date']||'')).s.replace(/\D/g,'') || 0;
+  return { dayText: (r[k+'_day']||'').trim(), wd: d.wd, num: d.num, month: m ? m[1] : (r[k+'_month']||''), year: y, type: r[k+'_type'] || 'هجري', place: (r[k+'_place']||'').trim() };
+}
+function vtFind(text, k){
+  text = text || ''; if (!VT_OK) return [];
+  const n = vtNorm(text), out = [];
+  for (const v of n.s.matchAll(VT_VERB[k])) {
+    const vs = v.index, ve = vs + v[0].length;
+    const line = n.s.slice(n.s.lastIndexOf('\n', vs)+1, vs).replace(/\d+ ?\)/g,'');
+    if ((line.match(/\(/g)||[]).length > (line.match(/\)/g)||[]).length) continue; // بين قوسين: عن غير الشيخ
+    if (/(?:قبل|بعد|حتي|الي|عند|منذ|من|الذي|التي|لانه|والده|والدته|جده)\s*$/.test(line)) continue;
+    const rest = n.s.slice(ve, ve+260);
+    if (!VT_NEXT.test(rest)) continue;
+    VT_STOP.lastIndex = 0; const st = VT_STOP.exec(rest);
+    const cl = rest.slice(0, st ? st.index : rest.length), segs = [];
+    for (const m of cl.matchAll(new RegExp(VT_DATE, 'gd'))) {
+      const g = m.groups, ix = m.indices.groups, yr = +g.yr, mo = g.mon ? vtMonth(g.mon) : null;
+      const type = g.suf ? (g.suf[0] === 'ه' ? 'هجري' : 'ميلادي') : mo ? (mo[2] === 'ه' ? 'هجري' : 'ميلادي') : yr > 1700 ? 'ميلادي' : 'هجري';
+      if (type === 'هجري' ? yr < 1200 || yr > 1500 : yr < 1780 || yr > 2100) continue;
+      const sp = x => ix[x] ? [n.map[ve+ix[x][0]], vtEnd(n, text, ve+ix[x][1])] : null;
+      const trimmed = m[0].length - m[0].trimStart().length;
+      segs.push({ s: n.map[ve+m.index+trimmed], e: vtEnd(n, text, ve+m.index+m[0].length), ns: m.index, ne: m.index+m[0].length, type, year: yr, month: mo ? mo[1] : '',
+        wd: g.wd ? VT_WD[g.wd.replace(/^ال/,'')] : '', num: g.num ? (VT_ORD[g.num] || +g.num) : 0,
+        dayText: g.day || g.num ? (g.day ? text.slice(...sp('pfx')).trim()+' '+VT_WD[g.wd.replace(/^ال/,'')] : '').trim() + (g.num ? ' '+(g.num === 'غره' ? 'غرة' : arNum(VT_ORD[g.num] || +g.num)) : '') : '',
+        sp: { year: sp('yr'), month: sp('mon'), num: sp('num'), wd: sp('wd') } });
+    }
+    // المكان: ما يلي الفعل مباشرة بعد «في» أو الباء، إلى التاريخ أو الفاصلة
+    let place = null;
+    const pm = cl.match(/^ (?:رحمها? الله )?(?:(في )|ب(?=[ء-ي]))(?!سنه|عام|شهر|يوم|ليله|تاريخ|اليوم|حدود|نحو|غره|الساعه|\d)/);
+    if (pm) {
+      const from = pm[0].length; let to = segs.length ? segs[0].ns : cl.length;
+      if (to > from) {
+        let ph = cl.slice(from, to); const cut = ph.search(/[،.\n]| (?:وذلك|في(?= *$)|سنه|عام|يوم|ليله|صباح|فجر|ضحوه|عصر|ظهر|مغرب|عند|بعد|قبل|تقريبا)(?![ء-ي])/); if (cut >= 0) ph = ph.slice(0, cut);
+        ph = ph.trimEnd();
+        if (ph && ph.length <= 90 && !new RegExp('^(?:'+VT_ORDRE+'|'+VT_MONTHS.map(m=>m[0]).join('|')+')(?![ء-ي])').test(ph)) place = { s: n.map[ve+from], e: vtEnd(n, text, ve+from+ph.length) };
+      }
+    }
+    if (place) place.text = text.slice(place.s, place.e);
+    if (segs.length || place) out.push({ s: n.map[vs], ve: vtEnd(n, text, ve), e: segs.length ? Math.max(...segs.map(x=>x.e), place ? place.e : 0) : place.e, segs, place });
+  }
+  return out;
+}
+// العبارة المقصودة: المؤرخة بالسنة المعروفة، وإلا فالوحيدة المؤرخة، وإلا فلا يُجزم
+function vtPick(c, year){
+  const dated = c.filter(x => x.segs.length), hit = dated.filter(x => x.segs.some(g => g.year === year));
+  if (hit.length) return hit[0];
+  if (dated.length === 1) return dated[0];
+  return dated.length ? undefined : (c.length === 1 ? c[0] : c.length ? undefined : null);
+}
+const vtSeg = (c, type) => c && (c.segs.find(g => g.type === type) || c.segs[0]) || null;
+const vtGen = m => m.replace(/^ذو /, 'ذي ');
+function vtDateText(f){
+  const suf = f.type === 'ميلادي' ? 'م' : 'هـ', y = f.year ? arNum(f.year)+suf : '';
+  if (!y && !f.month) return '';
+  return [f.month ? f.dayText : '', f.month ? vtGen(f.month) : '', y ? 'سنة '+y : ''].filter(Boolean).join(' ');
+}
+const vtNeedsIn = d => /^(?:يوم|ليلة|صباح|فجر|ضحوة|عصر|ظهر|مساء|عشية|قبيل|بعد|عقب|عند|سنة)/.test(d) ? '' : 'في ';
+const vtSameDate = (a, b) => ['year','month','wd','num'].every(x => (a[x]||'') === (b[x]||'')) && a.type === b.type;
+
+// يعيد العبارة كلها بعد إدخال قيم الحقول فيها
+function vtRewrite(text, c, f, old){
+  const ed = [], g = c.segs.find(x => x.type === f.type) || (f.type !== old.type ? c.segs[0] : null) || (c.segs.length ? null : undefined);
+  const hasDate = f.year || f.month;
+  if (g && hasDate) {
+    const want = {}; ['year','month','num','wd'].forEach(x => { want[x] = f[x] || (old[x] ? '' : g[x]) || ''; });
+    const diff = ['year','month','num','wd'].filter(x => want[x] !== (g[x]||''));
+    if (diff.length || g.type !== f.type) {
+      if (g.type === f.type && diff.every(x => want[x] && g.sp[x])) diff.forEach(x => ed.push([...g.sp[x], x === 'month' ? (/ذي/.test(text.slice(...g.sp[x])) ? vtGen(want[x]) : want[x]) : x === 'wd' ? want[x] : arNum(want[x])]));
+      else {
+        const dayText = f.dayText || (want.num || want.wd ? g.dayText : '');
+        const d = vtDateText({ dayText, month: want.month, year: want.year, type: f.type });
+        ed.push([g.s, g.e, (/(?:^|\s)في\s*$/.test(text.slice(c.ve, g.s)) || !vtNeedsIn(d) ? '' : 'في ') + d]);
+      }
+    }
+  } else if (hasDate) { const d = vtDateText(f), at = g === null ? c.segs[c.segs.length-1].e : (c.place ? c.place.e : c.ve); ed.push([at, at, (g === null ? '، الموافق ' : ' '+vtNeedsIn(d)) + d]); }
+  if (f.place && f.place !== old.place && !vtNorm(text.slice(c.s, c.e)).s.includes(vtNorm(f.place).s)) {
+    if (c.place) ed.push([c.place.s, c.place.e, f.place]); else ed.push([c.ve, c.ve, ' في '+f.place]);
+  }
+  let out = text.slice(c.s, c.e);
+  ed.sort((a,b) => b[0]-a[0] || b[1]-a[1]).forEach(([s,e,v]) => { out = out.slice(0, s-c.s) + v + out.slice(e-c.s); });
+  // المقابل التقريبي الذي أضافه البرنامج يُعاد حسابه مع التاريخ الجديد
+  if (hasDate && /الموافق نحو /.test(out)) { const v = vtConvert({ ...f, month: f.month || (g && g.month) || '', num: f.num || (g && g.num) || 0 }); if (v) out = out.replace(/الموافق نحو [^،.\n]*?\d*(?:م|هـ)(?![ء-ي])/, 'الموافق '+v); }
+  return out;
+}
+
+// ── التحويل التقريبي بين الهجري والميلادي (تقويم أم القرى) ──
+const VT_HF = (() => { try { return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { timeZone:'UTC', year:'numeric', month:'numeric', day:'numeric' }); } catch(e) { return null; } })();
+function vtG2H(ms){ const p = {}; VT_HF.formatToParts(new Date(ms)).forEach(x => { p[x.type] = parseInt(x.value); }); return { y: p.year, m: p.month, d: p.day }; }
+function vtH2G(y, m, d){
+  let ms = Date.UTC(622, 6, 19) + Math.round((y-1)*354.36667 + (m-1)*29.53 + d - 1)*864e5;
+  for (let i = 0; i < 12; i++) { const h = vtG2H(ms), df = (y-h.y)*354.36667 + (m-h.m)*29.53 + (d-h.d); if (Math.abs(df) < 0.5) break; ms += (Math.round(df) || Math.sign(df))*864e5; }
+  return ms;
+}
+// يعيد «نحو ٢١ أبريل ١٩٦١م»، أو الشهرين أو السنتين المحتملتين إن لم يُعرف اليوم أو الشهر
+function vtConvert(f){
+  if (!VT_HF || !f.year || !['هجري','ميلادي'].includes(f.type)) return '';
+  if (f.type === 'هجري' ? f.year < 1000 || f.year > 1500 : f.year < 1600 || f.year > 2077) return '';
+  const toG = f.type === 'هجري', L = toG ? MONTHS_M : MONTHS_H, mi = (toG ? MONTHS_H : MONTHS_M).indexOf(f.month), day = 864e5, suf = toG ? 'م' : 'هـ';
+  const g = ms => { if (!toG) return vtG2H(ms); const x = new Date(ms); return { y: x.getUTCFullYear(), m: x.getUTCMonth()+1, d: x.getUTCDate() }; };
+  const start = (y, m, d) => toG ? vtH2G(y, m, d) : Date.UTC(y, m-1, d);
+  if (mi >= 0 && f.num) {
+    let ms = start(f.year, mi+1, f.num);
+    const w = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'].indexOf(f.wd); // اليوم المذكور يضبط الفرق
+    if (toG && w >= 0) { const k = [0,1,-1,2,-2].find(k => new Date(ms+k*day).getUTCDay() === w); if (k) ms += k*day; }
+    const r = g(ms); return 'نحو '+arNum(r.d)+' '+vtGen(L[r.m-1])+' '+arNum(r.y)+suf;
+  }
+  if (mi >= 0) {
+    const a = g(start(f.year, mi+1, 1)), b = g((mi === 11 ? start(f.year+1, 1, 1) : start(f.year, mi+2, 1)) - day);
+    const n = r => vtGen(L[r.m-1]);
+    return 'نحو '+(a.m === b.m ? n(a) : a.y === b.y ? n(a)+' أو '+n(b) : n(a)+' '+arNum(a.y)+' أو '+n(b))+' '+arNum(b.y)+suf;
+  }
+  const a = g(start(f.year, 1, 1)).y, b = g(start(f.year+1, 1, 1) - day).y;
+  return 'نحو '+(b - a === 1 ? arNum(a)+' أو '+arNum(b) : arNum(b - a === 2 ? a+1 : a))+suf;
+}
+
+// يقارن السجل قبل التعديل وبعده، ويعيد المقترحات
+function vtPlan(old, rec){
+  if (!VT_OK) return { items: [], notes: [] };
+  const items = [], notes = [], text = rec.tarjama_mine || '';
+  const fem = /(?:^|\s)(?:بنت|ابنة)\s/.test(rec.name_full || rec.name_short || '');
+  for (const k of ['birth','death']) {
+    const ar = k === 'birth' ? 'الولادة' : 'الوفاة', f = vtFields(rec, k), o = vtFields(old, k);
+    const P = ['year','month','wd','num','place'];
+    const chF = P.filter(x => (f[x]||'') !== (o[x]||'')); if (f.type !== o.type && f.year) chF.push('type');
+    const cOld = vtFind(old.tarjama_mine, k), cNew = vtFind(text, k);
+    const c = vtPick(cNew, f.year) , co = vtPick(cOld, o.year);
+    const sig = x => x ? JSON.stringify([x.segs.map(g => [g.type,g.year,g.month,g.wd,g.num]), x.place && x.place.text]) : '';
+    const chT = (old.tarjama_mine||'') !== text && sig(c) !== sig(co);
+    if (!chF.length && !chT) continue;
+    if (c === undefined) { notes.push('في الترجمة أكثر من تاريخ يحتمل '+ar+'، فراجعها بنفسك.'); continue; }
+    if (!['هجري','ميلادي'].includes(f.type)) continue;
+    const g = c ? (c.segs.find(x => x.type === f.type) || (f.year ? null : c.segs[0]) || null) : null, other = c && !g ? c.segs[0] : null;
+    const clash = g ? ['year','month','num','wd'].filter(x => f[x] && g[x] && f[x] !== g[x]) : [];
+    const lackF = g ? ['year','month','num','wd'].filter(x => g[x] && !f[x]) : [];
+    const lackT = ['year','month','num','wd'].filter(x => f[x] && !(g && g[x]) && chF.includes(x));
+    const plT = c && c.place ? c.place.text : '', inText = c && f.place && vtNorm(text.slice(c.s, c.e)).s.includes(vtNorm(f.place).s);
+    const plToText = f.place && chF.includes('place') && !inText;
+    const fieldItem = () => {
+      const v = {}; ['year','month','num','wd'].forEach(x => { v[x] = g[x] || f[x]; });
+      const set = {}; if (clash.includes('year') || lackF.includes('year')) { set[k+'_date'] = arNum(g.year); set[k+'_type'] = g.type; }
+      if (clash.includes('month') || lackF.includes('month')) set[k+'_month'] = g.month;
+      if (['num','wd'].some(x => clash.includes(x) || lackF.includes(x))) set[k+'_day'] = g.num ? g.dayText : f.dayText;
+      const show = r => [r[k+'_day'], r[k+'_month'], r[k+'_date'], r[k+'_date'] ? r[k+'_type'] : ''].filter(Boolean).join(' ');
+      return { k, dir: 'field', title: 'حقل تاريخ '+ar, before: show(rec), after: show({ ...rec, ...set }), set };
+    };
+    const textItem = () => {
+      if (c) { const b = text.slice(c.s, c.e), a = vtRewrite(text, c, f, o); return a === b ? null : { k, dir: 'text', title: 'عبارة '+ar+' في الترجمة', before: b, after: a, s: c.s, e: c.e }; }
+      if (!text.trim()) return null;
+      const d = vtDateText(f); if (!d && !f.place) return null;
+      const verb = (k === 'birth' ? 'ولد' : 'توفي') + (fem ? 'ت' : ''), sent = verb + (f.place ? ' في '+f.place : '') + (d ? ' '+vtNeedsIn(d)+d : '') + '.';
+      const at = k === 'birth' ? 0 : text.trimEnd().length;
+      return { k, dir: 'text', title: 'إضافة '+ar+' إلى الترجمة', before: '', after: sent, s: at, e: at, pre: k === 'birth' ? '' : '\n', post: k === 'birth' ? '\n' : '' };
+    };
+    if (chF.length && chT && clash.length) { const t = textItem(), fi = fieldItem(); items.push({ k, dir: 'conflict', title: 'تعارض في تاريخ '+ar, before: fi.before, after: fi.after, field: fi, text: t }); }
+    else {
+      if (chT && (clash.length || lackF.length)) items.push(fieldItem());
+      if (chF.length && ((!chT && clash.length) || lackT.length || plToText || (chF.includes('type') && !g && f.year))) { const t = textItem(); if (t) items.push(t); }
+      if (chF.length && !chT && lackF.some(x => chF.includes(x))) notes.push('مسحتَ من حقل '+ar+' ما لا يزال مذكورًا في الترجمة، ولم يُغيَّر النص.');
+      if (chT && plT && !f.place) items.push({ k, dir: 'field', place: true, title: 'حقل مكان '+ar, before: '', after: plT, set: { [k+'_place']: plT } });
+      else if (chT && plT && f.place && !inText && co && co.place && co.place.text !== plT) items.push({ k, dir: 'field', place: true, title: 'حقل مكان '+ar, before: f.place, after: plT, set: { [k+'_place']: plT } });
+    }
+    if (c && c.segs.length > 1 && !/الموافق نحو/.test(text.slice(c.s, c.e)) && items.some(i => i.k === k && i.dir !== 'field')) notes.push('في عبارة '+ar+' تاريخ هجري وميلادي، فراجع المقابل منهما بنفسك.');
+    if (other && chT && f.year) notes.push('تاريخ '+ar+' في الترجمة '+other.type+' وفي الحقل '+f.type+'، فلم يُقارَنا.');
+  }
+  return { items, notes };
+}
+// يطبق ما قبله المستخدم على نسخة من السجل
+function vtApply(rec, chosen){
+  const out = { ...rec };
+  chosen.filter(i => i.dir === 'field').forEach(i => Object.assign(out, i.set));
+  chosen.filter(i => i.dir === 'text').sort((a,b) => b.s-a.s).forEach(i => { const t = out.tarjama_mine || ''; out.tarjama_mine = t.slice(0, i.s) + (i.pre||'') + i.after + (i.post||'') + t.slice(i.e); });
+  return out;
+}
+
+// ── حقول التاريخ في نافذتي التعديل ──
+// تُحمَّل كاملة كما هي مخزَّنة، ومنها «صباح يوم» و«غرة»، لئلا يمسحها الحفظ
+function setVitalDate(p, k, r){
+  const b = k[0], el = x => document.getElementById(p+'-'+b+x), type = r[k+'_type'] || 'هجري';
+  el('type').value = type;
+  fillMonthSelect(p+'-'+b+'month', type); fillDaySelect(p+'-'+b+'day-num', type);
+  document.querySelectorAll('.dtt-btn').forEach(x => {
+    const m = (x.getAttribute('onclick') || '').match(/^setDateType\('([^']+)','([^']+)'/);
+    if (m && m[1] === (p === 'ssh' ? 'ssh-' : '') + k) x.classList.toggle('active', m[2] === type);
+  });
+  setSelectKeep(p+'-'+b+'month', r[k+'_month']);
+  const day = (r[k+'_day'] || '').trim(), wds = [...el('day-wday').options].map(o => o.value).filter(Boolean), parts = day.split(/\s+/).filter(Boolean);
+  const wi = parts.findIndex(x => wds.includes(x)), last = parts[parts.length-1] || '', isNum = /^[0-9٠-٩]+$/.test(last) || last === 'غرة';
+  const num = isNum && parts.length-1 !== wi ? parts.pop() : '';
+  setSelectKeep(p+'-'+b+'day-wday', wi >= 0 ? parts[wi] : '');
+  setSelectKeep(p+'-'+b+'day-num', arNum(wi >= 0 ? [...parts.slice(wi+1), num].filter(Boolean).join(' ') : num));
+  setSelectKeep(p+'-'+b+'day-name', (wi >= 0 ? parts.slice(0, wi) : parts).join(' '));
+  el('year').value = r[k+'_year'] || r[k+'_date'] || '';
+  const c = document.getElementById(p+'-'+k+'-conv'); if (c) c.innerHTML = '';
+}
+function vtFormRec(p){
+  const v = x => document.getElementById(p+'-'+x).value || null, r = { name_short: v('short'), name_full: v('full'), tarjama_mine: v('tarjama') };
+  for (const k of ['birth','death']) { const b = k[0];
+    r[k+'_day'] = [v(b+'day-name'), v(b+'day-wday'), v(b+'day-num')].filter(Boolean).join(' ') || null;
+    r[k+'_month'] = v(b+'month'); r[k+'_date'] = v(b+'year'); r[k+'_type'] = v(b+'type'); r[k+'_place'] = v(b+'place'); }
+  return r;
+}
+
+// ── زر التاريخ المقابل تقريبًا ──
+function vtConvertClick(p, k){
+  const f = vtFields(vtFormRec(p), k), v = vtConvert(f), box = document.getElementById(p+'-'+k+'-conv');
+  if (!v) { box.textContent = f.year ? 'تعذر تحويل هذا التاريخ' : 'اكتب السنة أولًا'; return; }
+  box.innerHTML = '<b>الموافق '+esc(v)+'</b> <button type="button" class="btn btn-soft btn-sm" onclick="vtConvertAdd(\''+p+'\',\''+k+'\')">+ أضفه إلى الترجمة</button>';
+}
+function vtConvertAdd(p, k){
+  const ta = document.getElementById(p+'-tarjama'), r = vtFormRec(p), f = vtFields(r, k), v = vtConvert(f);
+  if (!v) return;
+  if (!ta.value.trim()) { showToast('الترجمة المطولة فارغة، فاكتبها أولًا', true); return; }
+  let c = vtPick(vtFind(ta.value, k), f.year);
+  if (c === null || (c && !c.segs.length)) { // لا تاريخ في النص: تُضاف العبارة أولًا
+    const it = vtPlan({ ...r, [k+'_day']: null, [k+'_month']: null, [k+'_date']: null }, r).items.filter(i => i.k === k && i.dir === 'text');
+    if (it.length) { ta.value = vtApply(r, it).tarjama_mine; c = vtPick(vtFind(ta.value, k), f.year); }
+  }
+  const g = c && c.segs.find(x => x.type === f.type && x.year === f.year);
+  if (!g) { showToast('لم أجد هذا التاريخ في الترجمة، فأضف المقابل بنفسك', true); return; }
+  if (c.segs.some(x => x.type !== f.type)) { showToast('التاريخ المقابل موجود في الترجمة'); return; }
+  ta.value = ta.value.slice(0, g.e) + '، الموافق ' + v + ta.value.slice(g.e);
+  document.getElementById(p+'-'+k+'-conv').innerHTML = '<b>✓ أُضيف إلى الترجمة، ويُحفظ مع حفظ الشيخ</b>';
+}
+// زر صغير بجانب التاريخ في صفحة الشيخ
+function vtConvBtn(s, k){
+  const v = vtConvert(vtFields(s, k));
+  return v ? ' <button type="button" class="vt-mini" title="إظهار التاريخ المقابل تقريبًا" data-v="'+esc(v)+'" onclick="this.outerHTML=\'<span class=vt-eq>(\'+esc(this.dataset.v)+\')</span>\'">⇄ '+(s[k+'_type'] === 'ميلادي' ? 'بالهجري' : 'بالميلادي')+'</button>' : '';
+}
+
+// ── نافذة المراجعة قبل الحفظ: تعيد السجل بعد ما اختير، أو null عند الرجوع ──
+let vtDone = null, vtItems = [];
+function vtReview(old, rec){
+  let plan; try { plan = vtPlan(old || {}, rec); } catch(e) { console.warn('ربط الترجمة:', e); return Promise.resolve(rec); }
+  if (!plan.items.length) { if (plan.notes.length) setTimeout(() => showToast(plan.notes[0]), 3200); return Promise.resolve(rec); }
+  vtItems = plan.items;
+  document.getElementById('vt-list').innerHTML = plan.items.map((i, n) => {
+    const row = (l, h) => '<div class="vt-row"><span>'+l+'</span><div>'+h+'</div></div>', head = t => '<div class="vt-h">'+t+'</div>';
+    if (i.dir === 'conflict') return '<div class="vt-item">'+head('⚠️ '+i.title)+
+      '<label class="vt-opt"><input type="radio" name="vt-'+n+'" value="field"'+(i.text ? '' : ' disabled')+'> الصواب ما في الحقل: <b>'+esc(i.before)+'</b></label>'+
+      '<label class="vt-opt"><input type="radio" name="vt-'+n+'" value="text"> الصواب ما في الترجمة: <b>'+esc(i.after)+'</b></label>'+
+      '<label class="vt-opt"><input type="radio" name="vt-'+n+'" value="" checked> اتركهما كما كتبتهما</label></div>';
+    return '<div class="vt-item"><label class="vt-opt vt-h"><input type="checkbox" id="vt-c-'+n+'" checked> '+(i.dir === 'text' ? '📝 ' : '📅 ')+i.title+'</label>'+
+      (i.before ? row('الآن', '<span class="vt-old">'+esc(i.before)+'</span>') : '')+
+      row(i.before ? 'يصير' : 'يُضاف', i.dir === 'text' || i.place ? '<textarea id="vt-v-'+n+'" rows="2">'+esc(i.after)+'</textarea>' : '<b>'+esc(i.after)+'</b>')+'</div>';
+  }).join('') + plan.notes.map(x => '<p class="vt-note">ℹ️ '+esc(x)+'</p>').join('');
+  openModal('modal-vitals');
+  return new Promise(res => { vtDone = m => {
+    closeModal('modal-vitals'); vtDone = null;
+    if (m === 'back') return res(null);
+    if (m === 'skip') return res(rec);
+    const pick = [];
+    vtItems.forEach((i, n) => {
+      if (i.dir === 'conflict') { const r = document.querySelector('input[name="vt-'+n+'"]:checked').value; if (r === 'field' && i.text) pick.push(i.text); if (r === 'text') pick.push(i.field); return; }
+      if (!document.getElementById('vt-c-'+n).checked) return;
+      const ta = document.getElementById('vt-v-'+n), v = ta ? arText(ta.value) : null;
+      pick.push(!ta ? i : i.dir === 'text' ? { ...i, after: v } : { ...i, set: { [i.k+'_place']: v.trim() || null } });
+    });
+    res(vtApply(rec, pick));
+  }; });
+}
+
+// ═══════════════════════════════
 // ADD / EDIT SHEIKH
 // ═══════════════════════════════
 function openAddSheikh() {
@@ -2507,9 +2858,8 @@ function openEditSheikh(id) {
   document.getElementById('ms-sort').value=s.sort_key||'';
   document.getElementById('ms-photo').value=s.photo_url||'';
   document.getElementById('ms-bplace').value=s.birth_place||'';
-  document.getElementById('ms-byear').value=s.birth_year||s.birth_date||'';
+  setVitalDate('ms','birth',s); setVitalDate('ms','death',s); // اليوم والشهر والسنة والنوع
   document.getElementById('ms-dplace').value=s.death_place||'';
-  document.getElementById('ms-dyear').value=s.death_year||s.death_date||'';
   document.getElementById('ms-ddesc').value=s.death_detail||'';
   document.getElementById('ms-tarjama').value=s.tarjama_mine||'';
   document.getElementById('ms-riwaya-anhu').value=s.riwaya_anhu||'';
@@ -2520,9 +2870,7 @@ function openEditSheikh(id) {
 function clearSheikhForm() {
   ['ms-short','ms-full','ms-sort','ms-photo','ms-bplace','ms-byear','ms-dplace','ms-dyear','ms-ddesc','ms-tarjama','ms-riwaya-anhu','ms-notes']
     .forEach(id=>{ const el=document.getElementById(id); if(el)el.value=''; });
-  ['ms-bday','ms-bmonth','ms-dday','ms-dmonth'].forEach(id=>{
-    const el=document.getElementById(id); if(el)el.value='';
-  });
+  setVitalDate('ms','birth',{}); setVitalDate('ms','death',{});
 }
 
 
@@ -2572,6 +2920,11 @@ async function saveSheikh() {
     riwaya_anhu:document.getElementById('ms-riwaya-anhu').value||null,
     notes:document.getElementById('ms-notes').value||null,
   };
+
+  // مراجعة الربط بين الحقول والترجمة قبل الحفظ
+  const reviewed=await vtReview(editingSheikhId?allShuyookh.find(x=>x.id===editingSheikhId):{},record);
+  if(!reviewed){btn.textContent='حفظ ←';btn.disabled=false;return;}
+  Object.assign(record,reviewed);
 
   let error;
   if(editingSheikhId){
@@ -2966,8 +3319,7 @@ async function saveWthq() {
 function clearSheikhShForm() {
   ['ssh-short','ssh-full','ssh-sort','ssh-photo','ssh-bplace','ssh-byear','ssh-dplace','ssh-dyear','ssh-ddesc','ssh-tarjama','ssh-notes']
     .forEach(id=>{ const el=document.getElementById(id); if(el)el.value=''; });
-  ['ssh-bday-name','ssh-bday-wday','ssh-bday-num','ssh-bmonth','ssh-dday-name','ssh-dday-wday','ssh-dday-num','ssh-dmonth']
-    .forEach(id=>{ const el=document.getElementById(id); if(el)el.value=''; });
+  setVitalDate('ssh','birth',{}); setVitalDate('ssh','death',{});
 }
 
 function openAddSheikhSh() {
@@ -2988,9 +3340,8 @@ function openEditSheikhSh(id) {
   document.getElementById('ssh-sort').value=s.sort_key||'';
   document.getElementById('ssh-photo').value=s.photo_url||'';
   document.getElementById('ssh-bplace').value=s.birth_place||'';
-  document.getElementById('ssh-byear').value=s.birth_year||s.birth_date||'';
+  setVitalDate('ssh','birth',s); setVitalDate('ssh','death',s); // اليوم والشهر والسنة والنوع
   document.getElementById('ssh-dplace').value=s.death_place||'';
-  document.getElementById('ssh-dyear').value=s.death_year||s.death_date||'';
   document.getElementById('ssh-ddesc').value=s.death_detail||'';
   document.getElementById('ssh-tarjama').value=s.tarjama_mine||'';
   document.getElementById('ssh-notes').value=s.notes||'';
@@ -3043,7 +3394,10 @@ async function saveSheikhSh() {
     notes:document.getElementById('ssh-notes').value||null,
   };
 
+  const reviewed=await vtReview(editingSheikhShId?allShuyookhSh.find(x=>x.id===editingSheikhShId):{},record);
   btn.textContent='حفظ ←';btn.disabled=false;
+  if(!reviewed) return;
+  Object.assign(record,reviewed);
   let error;
   if(editingSheikhShId){({error}=await sb.from('shuyookh_shuyookh').update(record).eq('id',editingSheikhShId));}
   else{({error}=await sb.from('shuyookh_shuyookh').insert(record));}
@@ -3088,11 +3442,11 @@ async function openDetailSh(id) {
   const basicGrid=document.getElementById('d-basic-grid-sh');
   const fields=[
     ['الاسم الكامل',s.name_full],['مفتاح الترتيب',s.sort_key],
-    ['مكان الميلاد',s.birth_place],['تاريخ الميلاد',[s.birth_day,s.birth_month,s.birth_date,s.birth_type].filter(Boolean).join(' ')],
-    ['مكان الوفاة',s.death_place],['تاريخ الوفاة',[s.death_day,s.death_month,s.death_date,s.death_type].filter(Boolean).join(' ')],
+    ['مكان الميلاد',s.birth_place],['تاريخ الميلاد',[s.birth_day,s.birth_month,s.birth_date,s.birth_type].filter(Boolean).join(' '),vtConvBtn(s,'birth')],
+    ['مكان الوفاة',s.death_place],['تاريخ الوفاة',[s.death_day,s.death_month,s.death_date,s.death_type].filter(Boolean).join(' '),vtConvBtn(s,'death')],
     ['تفاصيل الوفاة',s.death_detail],['ملاحظات',s.notes]
   ].filter(([,v])=>v&&v.trim());
-  basicGrid.innerHTML=fields.map(([l,v])=>{const rv=renderRefs(v);return `<div class="detail-field"><div class="detail-field-label">${l}</div><div class="detail-field-val">${rv.html}${rv.fnHtml}</div></div>`;}).join('');
+  basicGrid.innerHTML=fields.map(([l,v,x])=>{const rv=renderRefs(v);return `<div class="detail-field"><div class="detail-field-label">${l}</div><div class="detail-field-val">${rv.html}${x||''}${rv.fnHtml}</div></div>`;}).join('');
 
   const tarjSec=document.getElementById('d-sec-tarjama-sh');
   if(s.tarjama_mine&&s.tarjama_mine.trim()){
