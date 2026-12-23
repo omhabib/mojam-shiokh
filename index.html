@@ -4311,7 +4311,7 @@ async function addPendingFromForm() {
   if (!o.name) { showToast('أدخل اسم الشيخ أولاً', true); return; }
   if (pendingList === null) { showToast('شغّل أمر SQL أولاً لتفعيل الميزة', true); return; }
   let issued = '';
-  try { issued = new Date().toLocaleDateString('ar-SA-u-ca-islamic'); } catch (e) {}
+  try { issued = new Date().toLocaleDateString('ar-SA-u-ca-islamic-umalqura'); } catch (e) {}
   const { error } = await sb.from('issued_istidaat').insert({ sheikh_name: o.name, title: o.title, dua: o.dua, status: 'pending', issued_date: issued });
   if (error) { showToast('خطأ: ' + error.message, true); return; }
   await loadPendingIstidaat();
