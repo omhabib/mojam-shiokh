@@ -1072,9 +1072,17 @@ try{ localStorage.removeItem('theme'); }catch(e){}
 
   <div class="fg"><label>نوع الإجازة</label>
     <select id="rw-type">
+      <option value="">— غير محدَّد —</option>
       <option value="إجازة عامة">إجازة عامة</option>
-      <option value="سماع">سماع</option>
       <option value="إجازة خاصة">إجازة خاصة</option>
+      <option value="إجازة">إجازة</option>
+      <option value="إجازة كتابة">إجازة كتابة</option>
+      <option value="إجازة مشافهة">إجازة مشافهة</option>
+      <option value="قراءة">قراءة</option>
+      <option value="قراءة وإجازة">قراءة وإجازة</option>
+      <option value="سماع">سماع</option>
+      <option value="رواية">رواية</option>
+      <option value="حضور بلا إجازة">حضور بلا إجازة</option>
       <option value="إجازة في الطريقة">إجازة في الطريقة</option>
       <option value="تدبُّج">تدبُّج</option>
     </select>
@@ -1153,8 +1161,15 @@ try{ localStorage.removeItem('theme'); }catch(e){}
   <div class="fg"><label>نوع الإجازة</label>
     <select id="rawu-type">
       <option value="إجازة عامة">إجازة عامة</option>
-      <option value="سماع">سماع</option>
       <option value="إجازة خاصة">إجازة خاصة</option>
+      <option value="إجازة">إجازة</option>
+      <option value="إجازة كتابة">إجازة كتابة</option>
+      <option value="إجازة مشافهة">إجازة مشافهة</option>
+      <option value="قراءة">قراءة</option>
+      <option value="قراءة وإجازة">قراءة وإجازة</option>
+      <option value="سماع">سماع</option>
+      <option value="رواية">رواية</option>
+      <option value="حضور بلا إجازة">حضور بلا إجازة</option>
       <option value="إجازة في الطريقة">إجازة في الطريقة</option>
       <option value="تدبُّج">تدبُّج</option>
     </select>
@@ -1348,7 +1363,7 @@ try{ localStorage.removeItem('theme'); }catch(e){}
   <h3 id="modal-mujaz-title">🎓 إضافة مُجاز</h3>
 
   <div class="fg"><label>الاسم *</label><input type="text" id="mj-inp-name" placeholder="الاسم الكامل"></div>
-  <div class="fg"><label>تاريخ الإجازة *</label><input type="text" id="mj-inp-date" placeholder="مثال: 15 رمضان 1440هـ"></div>
+  <div class="fg"><label>تاريخ الإجازة *</label><input type="text" id="mj-inp-date" placeholder="مثال: ١٥ رمضان ١٤٤٠هـ"></div>
   <div class="fg"><label>المسموع</label><input type="text" id="mj-inp-masmu" placeholder="ما سمعه عليك (إن وجد)"></div>
   <div class="fg"><label>ملاحظات</label><input type="text" id="mj-inp-notes" placeholder="ملاحظات إضافية..."></div>
   <div class="fg"><label>مرفق الإجازة</label>
@@ -1376,7 +1391,7 @@ try{ localStorage.removeItem('theme'); }catch(e){}
   <h3>📩 إضافة استدعاء (عدة مجازين)</h3>
 
   <div class="fg"><label>الأسماء * (اسم في كل سطر)</label><textarea id="mjg-inp-names" style="min-height:120px" placeholder="أحمد الفلاني&#10;خالد العلاني&#10;محمد بن عبدالله"></textarea></div>
-  <div class="fg"><label>تاريخ الإجازة *</label><input type="text" id="mjg-inp-date" placeholder="مثال: 15 رمضان 1440هـ"></div>
+  <div class="fg"><label>تاريخ الإجازة *</label><input type="text" id="mjg-inp-date" placeholder="مثال: ١٥ رمضان ١٤٤٠هـ"></div>
   <div class="fg"><label>المسموع</label><input type="text" id="mjg-inp-masmu" placeholder="ما سمعوه عليك"></div>
   <div class="fg"><label>ملاحظات</label><input type="text" id="mjg-inp-notes" placeholder="ملاحظات مشتركة..."></div>
   <div class="fg"><label>مرفق الإجازة المشترك</label>
@@ -1401,7 +1416,7 @@ try{ localStorage.removeItem('theme'); }catch(e){}
   <h3 id="modal-istidaa-title">📩 إضافة استدعاء جديد</h3>
 
   <div class="fg"><label>اسم الشيخ *</label><input type="text" id="ih-inp-name" placeholder="الاسم الكامل"></div>
-  <div class="fg"><label>تاريخ الاستدعاء *</label><input type="text" id="ih-inp-date" placeholder="مثال: 15 رمضان 1436هـ"></div>
+  <div class="fg"><label>تاريخ الاستدعاء *</label><input type="text" id="ih-inp-date" placeholder="مثال: ١٥ رمضان ١٤٣٦هـ"></div>
   <div class="fg"><label>التوابع</label>
     <select id="ih-inp-tawabi">
       <option value="شامل">شامل</option>
@@ -1676,7 +1691,7 @@ async function downloadBackup(el) {
     a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
     const total = Object.values(counts).reduce((s, n) => s + n, 0);
-    showToast(`تم حفظ النسخة الاحتياطية ✅ (${total} سجل: ${counts.shuyookh} شيخ)`);
+    showToast(`تم حفظ النسخة الاحتياطية ✅ (${arNum(total)} سجل: ${arNum(counts.shuyookh)} شيخ)`);
   } catch (e) {
     showToast('تعذّر التصدير: ' + e.message, true);
   } finally {
@@ -1704,14 +1719,14 @@ async function loadShuyookhSh() {
 
 function updateStats() {
   const wi = allShuyookh.filter(s=>s.photo_url&&s.photo_url.trim()).length;
-  document.getElementById('st-total').textContent = allShuyookh.length;
-  document.getElementById('st-img').textContent = wi;
-  document.getElementById('st-shsh').textContent = allShuyookhSh.length;
-  document.getElementById('nb-total').textContent = allShuyookh.length;
+  document.getElementById('st-total').textContent = arNum(allShuyookh.length);
+  document.getElementById('st-img').textContent = arNum(wi);
+  document.getElementById('st-shsh').textContent = arNum(allShuyookhSh.length);
+  document.getElementById('nb-total').textContent = arNum(allShuyookh.length);
   // update akhz count async
   sb.from('akhz').select('id',{count:'exact',head:true}).then(({count})=>{
     const el=document.getElementById('st-akhz');
-    if(el) el.textContent=count||0;
+    if(el) el.textContent=arNum(count||0);
   });
 }
 
@@ -1799,7 +1814,7 @@ function buildLetterBar() {
   let html = '<button class="f-btn active" onclick="setLetterFilter(\'\',this)" style="padding:4px 10px;font-size:12px;font-weight:700">الكل</button>';
   for (const ch of arabicOrder) {
     if (letters[ch]) {
-      html += `<button class="f-btn" onclick="setLetterFilter('${ch}',this)" style="padding:4px 8px;font-size:13px;min-width:28px;text-align:center" title="${letters[ch]} شيخ">${displayMap[ch]||ch}</button>`;
+      html += `<button class="f-btn" onclick="setLetterFilter('${ch}',this)" style="padding:4px 8px;font-size:13px;min-width:28px;text-align:center" title="${arNum(letters[ch])} شيخ">${displayMap[ch]||ch}</button>`;
     }
   }
   bar.innerHTML = html;
@@ -1814,7 +1829,7 @@ function toggleSort(btn) {
 
 function applyFilterSort(data) {
   let d = data;
-  const q = document.getElementById('search-inp').value.toLowerCase().trim();
+  const q = arText(document.getElementById('search-inp').value).toLowerCase().trim();
   if (q) d = d.filter(s=>((s.name_short||'')+(s.name_full||'')+(s.notes||'')+(s.tarjama_mine||'')).toLowerCase().includes(q));
   if (currentFilter==='img') d = d.filter(s=>s.photo_url&&s.photo_url.trim());
   if (currentFilter==='noimg') d = d.filter(s=>!s.photo_url||!s.photo_url.trim());
@@ -1853,8 +1868,8 @@ function applyFilterSort(data) {
 // ═══════════════════════════════
 function renderShuyookh(q='') {
   const data = applyFilterSort(allShuyookh);
-  const qq = document.getElementById('search-inp').value.toLowerCase().trim();
-  document.getElementById('res-count').textContent = 'النتائج: '+data.length+' من '+allShuyookh.length+' شيخ';
+  const qq = arText(document.getElementById('search-inp').value).toLowerCase().trim();
+  document.getElementById('res-count').textContent = 'النتائج: '+arNum(data.length)+' من '+arNum(allShuyookh.length)+' شيخ';
   if (currentView==='grid') renderGrid(data, qq);
   else renderTable(data, qq);
 }
@@ -1914,7 +1929,7 @@ function renderTable(data, q='') {
     const birthStr=s.birth_date?[s.birth_day,s.birth_month,s.birth_date,s.birth_type].filter(Boolean).join(' '):'—';
     const deathStr=s.death_date?[s.death_day,s.death_month,s.death_date].filter(Boolean).join(' '):'—';
     html+=`<tr>
-      <td style="color:var(--cream3);font-size:11px">${i+1}</td>
+      <td style="color:var(--cream3);font-size:11px">${arNum(i+1)}</td>
       <td>${imgH}</td>
       <td><div class="td-name" onclick="openDetail(${s.id})">${nameH}</div>
         ${showFullSub(s)?`<div class="td-sub">${esc(s.name_full)}</div>`:''}</td>
@@ -1935,6 +1950,13 @@ function renderTable(data, q='') {
 // ═══════════════════════════════
 let shFilter='all', shLetter='', shSortMode='name', shRiwayaCounts={};
 function arNum(n){ return String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[+d]); }
+// أرقام النص مشرقية، مع ترك الروابط وكل كلمة فيها حرف لاتيني كما هي
+function arText(t){ return String(t).replace(/\S*[A-Za-z]\S*|[0-9۰-۹]/g, m => m.length>1 || /[A-Za-z]/.test(m) ? m : '٠١٢٣٤٥٦٧٨٩'['0123456789۰۱۲۳۴۵۶۷۸۹'.indexOf(m)%10]); }
+// توحيد الأرقام المكتوبة في حقول التواريخ والنصوص قبل حفظها
+document.addEventListener('change', e => {
+  if (/^((ms|ssh)-(byear|dyear|ddesc|tarjama|notes)|(ak|ea)-content|(ak|rw)-year|ea-d[dy]|rw-masmouat|ih-inp-(date|notes)|mjg?-inp-(date|masmu|notes)|pend-(date|note)-\d+)$/.test(e.target.id || ''))
+    e.target.value = arText(e.target.value);
+});
 
 // حساب عدد الرواة (من يروي عن كل شيخ شيوخ)
 async function loadShRiwayaCounts() {
@@ -1963,13 +1985,13 @@ function buildShLetterBar(){
   allShuyookhSh.forEach(s=>{ const f=shFirstLetter(s); if(f) letters[f]=(letters[f]||0)+1; });
   const order='ابتثجحخدذرزسشصضطظعغفقكلمنهوي', disp={'ه':'هـ'};
   let html=`<button class="f-btn ${shLetter===''?'active':''}" onclick="setShLetter('')">الكل</button>`;
-  for(const ch of order){ if(letters[ch]) html+=`<button class="f-btn ${shLetter===ch?'active':''}" onclick="setShLetter('${ch}')" title="${letters[ch]} شيخ">${disp[ch]||ch}</button>`; }
+  for(const ch of order){ if(letters[ch]) html+=`<button class="f-btn ${shLetter===ch?'active':''}" onclick="setShLetter('${ch}')" title="${arNum(letters[ch])} شيخ">${disp[ch]||ch}</button>`; }
   bar.innerHTML=html;
 }
 
 function renderShuyookhSh() {
   if (!allShuyookhSh.length) {
-    document.getElementById('res-count-sh').textContent='عدد شيوخ الشيوخ: 0';
+    document.getElementById('res-count-sh').textContent='عدد شيوخ الشيوخ: ٠';
     document.getElementById('tbl-sh').innerHTML='<div class="empty-state"><span class="es-ic">👥</span><p>لا يوجد شيوخ شيوخ بعد</p><div class="es-sub">أضف شيخ شيوخ للبدء</div></div>';
     return;
   }
@@ -1989,7 +2011,7 @@ function renderShuyookhSh() {
   if(shSortMode==='count') list.sort((a,b)=>(shRiwayaCounts[b.id]||0)-(shRiwayaCounts[a.id]||0) || shSortKey(a).localeCompare(shSortKey(b),'ar'));
   else list.sort((a,b)=>shSortKey(a).localeCompare(shSortKey(b),'ar'));
 
-  document.getElementById('res-count-sh').textContent = 'عدد شيوخ الشيوخ: '+allShuyookhSh.length + (list.length!==allShuyookhSh.length?(' — المعروض: '+list.length):'');
+  document.getElementById('res-count-sh').textContent = 'عدد شيوخ الشيوخ: '+arNum(allShuyookhSh.length) + (list.length!==allShuyookhSh.length?(' — المعروض: '+arNum(list.length)):'');
 
   if(!list.length){ document.getElementById('tbl-sh').innerHTML='<div class="empty-state" style="padding:40px"><span class="es-ic">🔍</span><p>لا نتائج بهذه التصفية</p></div>'; return; }
 
@@ -2044,7 +2066,7 @@ function findShDuplicates(){
 function openDupFinder(){
   const groups=findShDuplicates();
   const box=document.getElementById('dup-list');
-  document.getElementById('dup-count').textContent='('+groups.length+' مجموعة مرشّحة)';
+  document.getElementById('dup-count').textContent='('+arNum(groups.length)+' مجموعة مرشّحة)';
   if(!groups.length){ box.innerHTML='<div class="empty-state" style="padding:30px"><span class="es-ic">✅</span><div class="es-sub">لا توجد مكرّرات مرشّحة</div></div>'; }
   else {
     box.innerHTML=groups.map(g=>{
@@ -2071,7 +2093,7 @@ async function mergeDupGroup(ids){
     }
     await sb.from('shuyookh_shuyookh').update({name_short:canonical.name_short,name_full:canonical.name_short}).eq('id',canonical.id);
     await loadShuyookhSh();
-    showToast('✅ دُمجت '+recs.length+' سجلات في «'+canonical.name_short+'»');
+    showToast('✅ دُمجت '+arNum(recs.length)+' سجلات في «'+canonical.name_short+'»');
     openDupFinder();
   }catch(e){ showToast('خطأ في الدمج: '+e.message,true); }
 }
@@ -2801,7 +2823,7 @@ async function saveRiwaya() {
   const record={
     rawi_id:rawiId,
     rawi_name:rawiName,
-    ijaza_type:document.getElementById('rw-type').value,
+    ijaza_type:document.getElementById('rw-type').value||null,
     wakala:document.getElementById('rw-wakala').value||'أصالة',
     masmouat:document.getElementById('rw-masmouat').value||null,
     date_day:[document.getElementById('rw-day-name').value,document.getElementById('rw-day-wday').value,document.getElementById('rw-day-num').value].filter(Boolean).join(' ')||null,
@@ -2836,6 +2858,13 @@ async function deleteRiwaya(id) {
 
 let editingRiwayaId = null;
 
+// يضبط القائمة على القيمة المخزَّنة، ويضيفها إن لم تكن فيها لئلا يمسحها الحفظ
+function setSelectKeep(id, value) {
+  const el = document.getElementById(id), v = value || '';
+  if (![...el.options].some(o => o.value === v)) el.add(new Option(v, v));
+  el.value = v;
+}
+
 async function editRiwayaFull(riwayaId) {
   const {data} = await sb.from('sheikh_riwaya').select('*').eq('id',riwayaId).single();
   if(!data) return;
@@ -2847,7 +2876,7 @@ async function editRiwayaFull(riwayaId) {
   document.getElementById('rw-rawi-input').value = (rwLinked&&rwLinked.name_short) || data.rawi_name || '';
   document.getElementById('rw-suggest').style.display='none';
   const rwh=document.getElementById('rw-rawi-hint'); rwh.innerHTML = data.rawi_id ? '✅ مربوط باسم موحّد' : ''; rwh.style.color='var(--green-c)';
-  document.getElementById('rw-type').value = data.ijaza_type || 'إجازة عامة';
+  setSelectKeep('rw-type', data.ijaza_type);
   document.getElementById('rw-wakala').value = data.wakala || 'أصالة';
   document.getElementById('rw-masmouat').value = data.masmouat || '';
 
@@ -3074,7 +3103,7 @@ async function openDetailSh(id) {
   // الشيوخ الذين يروون عنه (من جدول sheikh_riwaya)
   const{data:riwData}=await sb.from('sheikh_riwaya').select('*,shuyookh(name_short)').eq('rawi_id',id).order('id');
   const container=document.getElementById('d-rawu-anhu-list');
-  const cntEl=document.getElementById('d-rawu-count'); if(cntEl) cntEl.textContent=riwData&&riwData.length?('('+riwData.length+')'):'';
+  const cntEl=document.getElementById('d-rawu-count'); if(cntEl) cntEl.textContent=riwData&&riwData.length?('('+arNum(riwData.length)+')'):'';
   if(!riwData||!riwData.length){
     container.innerHTML='<div class="empty-state" style="padding:20px"><span class="es-ic" style="font-size:30px">🔗</span><div class="es-sub">لا يوجد شيوخ مرتبطون بعد</div></div>';
   } else {
@@ -3116,7 +3145,7 @@ let st;
 function onSearch(q){clearTimeout(st);st=setTimeout(()=>renderShuyookh(),260);}
 
 function doAdvSearch() {
-  const q=document.getElementById('adv-q').value.trim();
+  const q=arText(document.getElementById('adv-q').value).trim();
   const inF=document.getElementById('adv-in').value;
   if(!q){showToast('أدخل كلمة للبحث',true);return;}
   const lower=q.toLowerCase();
@@ -3125,13 +3154,13 @@ function doAdvSearch() {
     if(inF==='tarjama') return (s.tarjama_mine||'').toLowerCase().includes(lower);
     return ((s.name_short||'')+(s.name_full||'')+(s.tarjama_mine||'')+(s.notes||'')).toLowerCase().includes(lower);
   });
-  let html=`<div style="margin-bottom:14px"><span class="res-count">${result.length} نتيجة لـ "<strong style="color:var(--gold1)">${esc(q)}</strong>"</span></div>`;
+  let html=`<div style="margin-bottom:14px"><span class="res-count">${arNum(result.length)} نتيجة لـ "<strong style="color:var(--gold1)">${esc(q)}</strong>"</span></div>`;
   if(!result.length){html+='<div class="empty-state"><p>لا توجد نتائج</p></div>';}
   else{
     html+='<div class="tbl-wrap"><table><thead><tr><th>#</th><th>الشيخ</th><th>المعلومات</th><th>إجراء</th></tr></thead><tbody>';
     result.forEach((s,i)=>{
       const snippet=inF==='tarjama'?getSnippet(s.tarjama_mine||'',lower):'';
-      html+=`<tr><td style="color:var(--cream3);font-size:11px">${i+1}</td>
+      html+=`<tr><td style="color:var(--cream3);font-size:11px">${arNum(i+1)}</td>
         <td><div class="td-name" onclick="openDetail(${s.id})">${hlText(esc(s.name_short||''),lower)}</div>
           ${showFullSub(s)?`<div class="td-sub">${hlText(esc(s.name_full),lower)}</div>`:''}</td>
         <td><div style="font-size:12px;color:var(--cream2);max-width:400px">${snippet}</div></td>
@@ -3167,13 +3196,13 @@ async function buildReport(type,w) {
   const cardStyle='background:#fff;border:1px solid #e0d9c8;border-radius:10px;padding:14px;margin-bottom:10px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;direction:rtl';
   const numStyle='background:#f5f0e0;color:#6b5a1e;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px';
   const searchBox='<input type="text" id="rpt-filter" placeholder="🔍 ابحث في الأسماء..." oninput="filterReportCards(this.value)" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;margin-bottom:16px;font-size:14px;direction:rtl">';
-  const statBox=(label,val)=>`<span style="background:#f5f0e0;padding:6px 14px;border-radius:8px"><b>${label}:</b> ${val}</span>`;
+  const statBox=(label,val)=>`<span style="background:#f5f0e0;padding:6px 14px;border-radius:8px"><b>${label}:</b> ${arNum(val)}</span>`;
 
   if(type==='names'){
     title='أسماء الشيوخ';
     content=`<div style="margin-bottom:16px;padding:14px;background:#f9f6ee;border-radius:10px;display:flex;gap:20px;flex-wrap:wrap;font-size:15px">${statBox('الإجمالي',data.length)}</div>${searchBox}`+
       data.map((s,i)=>`<div class="rpt-card" data-name="${(s.name_short||'').toLowerCase()}" style="${cardStyle}">
-        <span style="${numStyle}">${i+1}</span>
+        <span style="${numStyle}">${arNum(i+1)}</span>
         <div style="font-weight:700;font-size:15px;color:#333">${s.name_short||''}</div>
         <div></div>
       </div>`).join('');
@@ -3184,7 +3213,7 @@ async function buildReport(type,w) {
         const birth=[s.birth_day,s.birth_month,s.birth_date].filter(Boolean).join(' ')||'—';
         const death=[s.death_day,s.death_month,s.death_date].filter(Boolean).join(' ')||'—';
         return`<div class="rpt-card" data-name="${(s.name_short||'').toLowerCase()}" style="${cardStyle}">
-          <span style="${numStyle}">${i+1}</span>
+          <span style="${numStyle}">${arNum(i+1)}</span>
           <div>
             <div style="font-weight:700;font-size:15px;color:#333">${s.name_short||''}</div>
             <div style="font-size:12px;color:#888;margin-top:3px">🎂 ${birth} · ☠️ ${death}</div>
@@ -3198,13 +3227,13 @@ async function buildReport(type,w) {
     title='إحصائيات عامة';
     content=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:20px">
       <div style="background:#fff;border:1px solid #e0d9c8;border-radius:12px;padding:20px;text-align:center">
-        <div style="font-size:36px;font-weight:700;color:#8a6a1e">${data.length}</div><div style="color:#888;font-size:14px">إجمالي الشيوخ</div></div>
+        <div style="font-size:36px;font-weight:700;color:#8a6a1e">${arNum(data.length)}</div><div style="color:#888;font-size:14px">إجمالي الشيوخ</div></div>
       <div style="background:#fff;border:1px solid #e0d9c8;border-radius:12px;padding:20px;text-align:center">
-        <div style="font-size:36px;font-weight:700;color:#2e7d32">${wi}</div><div style="color:#888;font-size:14px">لديهم صور</div></div>
+        <div style="font-size:36px;font-weight:700;color:#2e7d32">${arNum(wi)}</div><div style="color:#888;font-size:14px">لديهم صور</div></div>
       <div style="background:#fff;border:1px solid #e0d9c8;border-radius:12px;padding:20px;text-align:center">
-        <div style="font-size:36px;font-weight:700;color:#c62828">${dead}</div><div style="color:#888;font-size:14px">متوفون</div></div>
+        <div style="font-size:36px;font-weight:700;color:#c62828">${arNum(dead)}</div><div style="color:#888;font-size:14px">متوفون</div></div>
       <div style="background:#fff;border:1px solid #e0d9c8;border-radius:12px;padding:20px;text-align:center">
-        <div style="font-size:36px;font-weight:700;color:#1565c0">${data.length-dead}</div><div style="color:#888;font-size:14px">أحياء (لم يُذكر وفاة)</div></div>
+        <div style="font-size:36px;font-weight:700;color:#1565c0">${arNum(data.length-dead)}</div><div style="color:#888;font-size:14px">أحياء (لم يُذكر وفاة)</div></div>
     </div>`;
   } else {
     // reports requiring akhz data
@@ -3254,7 +3283,7 @@ async function buildReport(type,w) {
           </div>
           ${searchBox}
           ${isChild?`<div style="display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap">
-            <button onclick="filterByStatus('')" style="${filterBtnStyle};background:#f5f0e0;color:#6b5a1e">🔄 الكل (${relevant.length})</button>
+            <button onclick="filterByStatus('')" style="${filterBtnStyle};background:#f5f0e0;color:#6b5a1e">🔄 الكل (${arNum(relevant.length)})</button>
             <button onclick="filterByStatus('مجاز')" style="${filterBtnStyle};background:#e8f5e9;color:#2e7d32">✅ مجاز (${cntMujaz})</button>
             <button onclick="filterByStatus('معدوم')" style="${filterBtnStyle};background:#fff3e0;color:#e65100">⏳ معدوم (${cntMadum})</button>
             <button onclick="filterByStatus('لا يدخل')" style="${filterBtnStyle};background:#fce4ec;color:#c62828">❌ لا يدخل (${cntNo})</button>
@@ -3266,7 +3295,7 @@ async function buildReport(type,w) {
             statusHtml=`<span style="background:${bg};color:#fff;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:700">${status==='مجاز'?'✅':status==='معدوم'?'⏳':'❌'} ${status}</span>`;
           }
           return`<div class="rpt-card" data-name="${(sh.name_short||'').toLowerCase()}" data-status="${status}" style="${cardStyle}">
-            <span style="${numStyle}">${i+1}</span>
+            <span style="${numStyle}">${arNum(i+1)}</span>
             <div>
               <div style="font-weight:700;font-size:15px;color:#333">${sh.name_short||''}</div>
               <div style="font-size:12px;color:#888;margin-top:3px">📅 ${dateStr}${a.mustadei?` · 📞 ${a.mustadei}`:''}</div>
@@ -3281,7 +3310,7 @@ async function buildReport(type,w) {
           relevant.map((a,i)=>{
             const mujaz=JSON.parse(a.mujaz_lahum||'[]').join('، ')||'—';
             return`<div class="rpt-card" data-name="${(a.shuyookh?.name_short||'').toLowerCase()}" style="${cardStyle}">
-              <span style="${numStyle}">${i+1}</span>
+              <span style="${numStyle}">${arNum(i+1)}</span>
               <div>
                 <div style="font-weight:700;font-size:15px;color:#333">${a.shuyookh?.name_short||''}</div>
                 <div style="font-size:12px;color:#888;margin-top:3px">📅 ${[a.date_day,a.date_month,a.date_year].filter(Boolean).join(' ')||'—'} · 📞 ${a.mustadei||'—'}</div>
@@ -3295,7 +3324,7 @@ async function buildReport(type,w) {
         const relevant=akhzData.filter(a=>a.akhz_type==='مسموع');
         content=`<div style="margin-bottom:16px;padding:14px;background:#f9f6ee;border-radius:10px;display:flex;gap:20px;flex-wrap:wrap;font-size:15px">${statBox('الإجمالي',relevant.length)}</div>${searchBox}`+
           relevant.map((a,i)=>`<div class="rpt-card" data-name="${(a.shuyookh?.name_short||'').toLowerCase()}" style="${cardStyle}">
-            <span style="${numStyle}">${i+1}</span>
+            <span style="${numStyle}">${arNum(i+1)}</span>
             <div>
               <div style="font-weight:700;font-size:15px;color:#333">${a.shuyookh?.name_short||''}</div>
               <div style="font-size:13px;color:#555;margin-top:3px">${refHtml(a.content)}</div>
@@ -3324,7 +3353,7 @@ async function buildReport(type,w) {
               const bg=st.status==='مجاز'?'#e8f5e9':st.status==='معدوم'?'#fff3e0':'#fce4ec';
               return`<td style="padding:6px;text-align:center;background:${bg}">${st.icon} ${st.status}</td>`;
             }).join('');
-            return`<tr><td style="padding:6px;text-align:center">${i+1}</td><td style="padding:6px">${sh.name_short||''}</td><td style="padding:6px;font-size:11px">${dateStr}</td>${cells}</tr>`;
+            return`<tr><td style="padding:6px;text-align:center">${arNum(i+1)}</td><td style="padding:6px">${sh.name_short||''}</td><td style="padding:6px;font-size:11px">${dateStr}</td>${cells}</tr>`;
           }).join('')+'</table>'+
           `<div style="margin-top:20px;padding:12px;background:#f9f6ee;border-radius:8px;font-size:13px">
             <b>المفتاح:</b> ✅ مجاز (أدرك الحياة + وُلد قبل الاستدعاء) | ⏳ معدوم (أدرك الحياة + وُلد بعد الاستدعاء + مشمول بـ"من يُدرك") | ❌ لا يدخل (وُلد بعد وفاة الشيخ)
@@ -3338,9 +3367,9 @@ async function buildReport(type,w) {
             if(!rw.length) return '';
             return`<div class="rpt-card" data-name="${(s.name_short||'').toLowerCase()}" style="background:#fff;border:1px solid #e0d9c8;border-radius:10px;padding:14px;margin-bottom:10px;direction:rtl">
               <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
-                <span style="${numStyle}">${i+1}</span>
+                <span style="${numStyle}">${arNum(i+1)}</span>
                 <b style="font-size:15px;color:#333">${s.name_short||''}</b>
-                <span style="background:#f5f0e0;padding:2px 8px;border-radius:10px;font-size:11px;color:#6b5a1e">${rw.length} شيخ</span>
+                <span style="background:#f5f0e0;padding:2px 8px;border-radius:10px;font-size:11px;color:#6b5a1e">${arNum(rw.length)} شيخ</span>
               </div>
               ${rw.map(r=>`<div style="padding:4px 0 4px 40px;font-size:13px;color:#555;border-top:1px solid #f0ece0">
                 <span style="color:#333;font-weight:600">${r.rawi_name||''}</span>
@@ -3755,7 +3784,7 @@ async function gdUploadPicked(input, section, person, statusEl){
   if (statusEl) {
     statusEl.style.display = files.length ? 'block' : 'none';
     statusEl.style.color = urls.length === files.length ? 'var(--green-c)' : 'var(--red-c)';
-    statusEl.textContent = urls.length === files.length ? '✓ رُفع ' + urls.length + ' ملف' : '✗ رُفع ' + urls.length + ' من ' + files.length;
+    statusEl.textContent = urls.length === files.length ? '✓ رُفع ' + arNum(urls.length) + ' ملف' : '✗ رُفع ' + arNum(urls.length) + ' من ' + arNum(files.length);
   }
   return urls;
 }
@@ -3837,8 +3866,8 @@ let istidaaFiltered = [...istidaaData];
 
 async function initIstidaa() {
   await loadIstidaaHindi();
-  document.getElementById('ih-total').textContent = istidaaData.length;
-  document.getElementById('nb-istidaa').textContent = istidaaData.length;
+  document.getElementById('ih-total').textContent = arNum(istidaaData.length);
+  document.getElementById('nb-istidaa').textContent = arNum(istidaaData.length);
   renderIstidaa(istidaaData);
   await loadPendingIstidaat();
   renderPendingIstidaat();
@@ -3885,7 +3914,7 @@ function renderPendingIstidaat() {
     if (cnt) cnt.textContent = '';
     return;
   }
-  if (cnt) cnt.textContent = '(' + pendingList.length + ')';
+  if (cnt) cnt.textContent = '(' + arNum(pendingList.length) + ')';
   if (pendingList.length === 0) {
     list.innerHTML = '<p style="font-size:12px;color:var(--cream3)">لا توجد استدعاءات معلّقة حاليًا.</p>';
     return;
@@ -3948,8 +3977,8 @@ async function approvePending(id) {
   await loadIstidaaHindi();
   await loadPendingIstidaat();
   renderPendingIstidaat();
-  const nb = document.getElementById('nb-istidaa'); if (nb) nb.textContent = istidaaData.length;
-  const iht = document.getElementById('ih-total'); if (iht) iht.textContent = istidaaData.length;
+  const nb = document.getElementById('nb-istidaa'); if (nb) nb.textContent = arNum(istidaaData.length);
+  const iht = document.getElementById('ih-total'); if (iht) iht.textContent = arNum(istidaaData.length);
   showToast('✅ اعتُمد ونُقل «' + p.sheikh_name + '» إلى قائمة الاستدعاء الهندي');
 }
 
@@ -3963,7 +3992,7 @@ async function deletePending(id) {
 }
 
 function filterIstidaa() {
-  const q = (document.getElementById('ih-search').value || '').trim().toLowerCase();
+  const q = arText(document.getElementById('ih-search').value || '').trim().toLowerCase();
   const tFilter = document.getElementById('ih-filter-tawabi').value;
   
   istidaaFiltered = istidaaData.filter(item => {
@@ -4018,14 +4047,14 @@ function parseHijriDate(dateStr) {
 
 function renderIstidaa(items) {
   const container = document.getElementById('ih-list');
-  document.getElementById('ih-res-count').textContent = items.length + ' نتيجة';
+  document.getElementById('ih-res-count').textContent = arNum(items.length) + ' نتيجة';
   
   if (items.length === 0) {
     container.innerHTML = '<div class="empty-state"><span class="es-ic">📩</span><p>لا توجد نتائج</p></div>';
     return;
   }
   
-  const q = (document.getElementById('ih-search').value || '').trim();
+  const q = arText(document.getElementById('ih-search').value || '').trim();
   
   let html = '';
   items.forEach((item, i) => {
@@ -4126,9 +4155,9 @@ function renderIhImgsPreview() {
   const nPdf = ihTempImgs.filter(isPdf).length;
   const nImg = ihTempImgs.length - nPdf;
   let label = '';
-  if (nImg) label += nImg + ' صورة';
+  if (nImg) label += arNum(nImg) + ' صورة';
   if (nImg && nPdf) label += ' + ';
-  if (nPdf) label += nPdf + ' PDF';
+  if (nPdf) label += arNum(nPdf) + ' PDF';
   countEl.textContent = label;
   if (!ihTempImgs.length) { cont.innerHTML = ''; return; }
   cont.innerHTML = ihTempImgs.map((url, i) => {
@@ -4258,7 +4287,7 @@ async function saveIstidaa() {
           label: 'استدعاء هندي — ' + date
         });
       }
-      showToast('✓ تم الحفظ وربط ' + newLinks.length + ' مرفق بوثائق «' + match.name_short + '»');
+      showToast('✓ تم الحفظ وربط ' + arNum(newLinks.length) + ' مرفق بوثائق «' + match.name_short + '»');
     } else {
       showToast('✓ تم الحفظ (لم يُعثر على شيخ مطابق للربط)');
     }
@@ -4267,8 +4296,8 @@ async function saveIstidaa() {
   }
 
   btn.textContent = 'حفظ ←'; btn.disabled = false;
-  document.getElementById('ih-total').textContent = istidaaData.length;
-  document.getElementById('nb-istidaa').textContent = istidaaData.length;
+  document.getElementById('ih-total').textContent = arNum(istidaaData.length);
+  document.getElementById('nb-istidaa').textContent = arNum(istidaaData.length);
   closeModal('modal-istidaa');
   filterIstidaa();
 }
@@ -4300,13 +4329,13 @@ async function initMujazoon() {
   } catch (e) {
     mjTableError = e.message || 'تعذّر التحميل';
   }
-  document.getElementById('mj-total').textContent = mujazoonData.length;
-  document.getElementById('nb-mujazoon').textContent = mujazoonData.length || '—';
+  document.getElementById('mj-total').textContent = arNum(mujazoonData.length);
+  document.getElementById('nb-mujazoon').textContent = arNum(mujazoonData.length || '—');
   filterMujazoon();
 }
 
 function filterMujazoon() {
-  const q = (document.getElementById('mj-search').value || '').trim().toLowerCase();
+  const q = arText(document.getElementById('mj-search').value || '').trim().toLowerCase();
   mujazoonFiltered = mujazoonData.filter(item => {
     if (!q) return true;
     return item.name.toLowerCase().includes(q) || (item.notes && item.notes.toLowerCase().includes(q)) || (item.masmu && item.masmu.toLowerCase().includes(q));
@@ -4328,9 +4357,9 @@ function filterMujazoon() {
 
 function renderMujazoon(items) {
   const container = document.getElementById('mj-list');
-  document.getElementById('mj-res-count').textContent = items.length + ' نتيجة';
-  document.getElementById('mj-total').textContent = mujazoonData.length;
-  document.getElementById('nb-mujazoon').textContent = mujazoonData.length || '—';
+  document.getElementById('mj-res-count').textContent = arNum(items.length) + ' نتيجة';
+  document.getElementById('mj-total').textContent = arNum(mujazoonData.length);
+  document.getElementById('nb-mujazoon').textContent = arNum(mujazoonData.length || '—');
 
   if (mjTableError) {
     container.innerHTML = '<div class="empty-state"><span class="es-ic">⚠️</span><p>تعذّر تحميل المجازين</p><div class="es-sub">' + esc(mjTableError) + ' — إن لم يُنشأ جدول mujazoon بعد فشغّل أمر SQL الخاص به</div></div>';
@@ -4341,7 +4370,7 @@ function renderMujazoon(items) {
     return;
   }
 
-  const q = (document.getElementById('mj-search').value || '').trim();
+  const q = arText(document.getElementById('mj-search').value || '').trim();
   let html = '';
   items.forEach((item, i) => {
     const nameHl = q ? hlText(esc(item.name), q) : esc(item.name);
@@ -4458,7 +4487,7 @@ function removeMjImg(idx) {
 function renderMjImgsPreview() {
   const container = document.getElementById('mj-imgs-preview');
   const countEl = document.getElementById('mj-imgs-count');
-  countEl.textContent = mjTempImgs.length ? mjTempImgs.length + ' مرفق' : '';
+  countEl.textContent = mjTempImgs.length ? arNum(mjTempImgs.length) + ' مرفق' : '';
   let html = '';
   mjTempImgs.forEach((url, i) => {
     if (isPdf(url)) {
@@ -4531,7 +4560,7 @@ async function saveMujazGroup() {
   mujazoonData.push(...(data || []).map(mapMjRow));
 
   closeModal('modal-mujaz-group');
-  showToast('✓ تمت إضافة ' + names.length + ' مجاز');
+  showToast('✓ تمت إضافة ' + arNum(names.length) + ' مجاز');
   filterMujazoon();
 }
 
@@ -4563,7 +4592,7 @@ const ISTIDAA_END = 'وكاتبه الفقير إلى مولاه: عمر بن م
 function renderIstidaaNames() {
   const q = (document.getElementById('ig-search').value || '').trim().toLowerCase();
   const container = document.getElementById('ig-names-list');
-  document.getElementById('ig-names-count').textContent = '(' + istidaaNames.length + ' اسمًا)';
+  document.getElementById('ig-names-count').textContent = '(' + arNum(istidaaNames.length) + ' اسمًا)';
 
   let html = '<table style="width:100%;border-collapse:collapse;font-size:13px">';
   html += '<tr style="background:var(--bg3);color:var(--gold3)"><th style="padding:8px;text-align:right;width:40px">#</th><th style="padding:8px;text-align:right">الاسم</th><th style="padding:8px;width:50px"></th></tr>';
