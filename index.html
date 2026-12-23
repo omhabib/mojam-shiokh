@@ -3415,7 +3415,9 @@ async function gdPreload(){
         try { sessionStorage.setItem('gd_token', JSON.stringify({ token: gdToken, exp: gdTokenExp })); } catch(e) {}
         try { localStorage.setItem('gd_consented', '1'); } catch(e) {}
         cbs.forEach(c => c.resolve(gdToken));
+        gdAutoOff = false;
         gdAfterConnect();
+        gdSaveHint();
       },
       error_callback: (err) => {
         const cbs = gdTokenCbs; gdTokenCbs = [];
@@ -3432,9 +3434,43 @@ function gdRequestToken(){
     if (!gdTokenClient) { gdPreload(); reject(new Error('مكتبة جوجل لم تُحمَّل بعد، أعد المحاولة بعد لحظة')); return; }
     gdTokenCbs.push({ resolve, reject });
     let consented = false; try { consented = !!localStorage.getItem('gd_consented'); } catch(e) {}
-    gdTokenClient.requestAccessToken({ prompt: consented ? '' : 'consent' });
+    const opt = { prompt: consented ? '' : 'consent' };
+    try { const h = localStorage.getItem('gd_hint'); if (h) opt.login_hint = h; } catch(e) {}
+    gdTokenClient.requestAccessToken(opt);
   });
 }
+
+// يُحفظ بريد حساب درايف في هذا المتصفح وحده، لئلا يسأل جوجل عن الحساب في كل تجديد
+async function gdSaveHint(){
+  try {
+    if (localStorage.getItem('gd_hint')) return;
+    const j = await (await gdApi('about?fields=user(emailAddress)', { silent: true })).json();
+    if (j.user && j.user.emailAddress) localStorage.setItem('gd_hint', j.user.emailAddress);
+  } catch(e) {}
+}
+
+// ── تنشيط تلقائي: أول ضغطة في الموقع تجدد جلسة درايف إن انتهت (بعد إذن سابق على هذا الجهاز) ──
+// المتصفح لا يسمح بنافذة جوجل إلا بضغطة. وإن أُغلقت النافذة أو حُجبت توقف التلقائي حتى يُنشط باليد أو يُعاد التحميل
+let gdAutoOff = false, gdAutoBusy = false;
+const GD_AUTO_SKIP = 'input,textarea,select,label,a[href],[contenteditable],#login-screen,#modal-gdrive,#modal-gdrive-auth,[onclick*="print"],[onclick*="logout"],[onclick*="runReport"],[onclick*="generateIstidaa"]';
+function gdAutoWanted(){
+  if (gdAutoOff || gdAutoBusy || !gdTokenClient || gdTokenCbs.length || gdTokenValid()) return false;
+  try { return !!localStorage.getItem('gd_consented'); } catch(e) { return false; }
+}
+document.addEventListener('click', ev => {
+  if (!gdAutoWanted() || !ev.target.closest || ev.target.closest(GD_AUTO_SKIP)) return;
+  setTimeout(async () => {   // بعد أن تؤدي الضغطة عملها الأصلي
+    if (!gdAutoWanted()) return;
+    if (navigator.userActivation && !navigator.userActivation.isActive) return; // فتحت الضغطة نافذة أخرى
+    gdAutoBusy = true;
+    try {
+      const t = await gdRequestToken();
+      closeModal('modal-gdrive-auth');
+      const w = gdAuthWaiters; gdAuthWaiters = []; w.forEach(x => x.resolve(t));
+    } catch(e) { gdAutoOff = true; showToast('لم تُنشّط جلسة درايف: ' + e.message, true); }
+    finally { gdAutoBusy = false; }
+  }, 0);
+}, true);
 
 // إن لم تكن الجلسة نشطة تُعرض نافذة «تنشيط» ليضغطها المستخدم، ثم يكمل العمل تلقائيًا
 function gdEnsureToken(){
@@ -3702,7 +3738,7 @@ function gdDisconnect(){
   if (!confirm('فصل جلسة درايف على هذا الجهاز؟ (الملفات تبقى في درايفك)')) return;
   try { if (gdToken && window.google && google.accounts) google.accounts.oauth2.revoke(gdToken, () => {}); } catch(e) {}
   gdToken = null; gdTokenExp = 0;
-  try { sessionStorage.removeItem('gd_token'); localStorage.removeItem('gd_consented'); } catch(e) {}
+  try { sessionStorage.removeItem('gd_token'); localStorage.removeItem('gd_consented'); localStorage.removeItem('gd_hint'); } catch(e) {}
   gdUpdateNav(); openDriveSettings(); showToast('فُصلت جلسة درايف');
 }
 
