@@ -3111,7 +3111,7 @@ function openAddRiwaya(sheikhId) {
   document.getElementById('rw-sheikh-id').value='';
   document.getElementById('rw-suggest').style.display='none';
   document.getElementById('rw-rawi-hint').textContent='';
-  ['rw-day-name','rw-day-wday','rw-day-num','rw-month'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  setRiwayaDate({});
   document.getElementById('rw-type').value='إجازة عامة';
   document.getElementById('rw-wakala').value='أصالة';
   document.querySelector('#modal-riwaya .modal h3').textContent = '+ إضافة شيخ رواية';
@@ -3214,8 +3214,26 @@ let editingRiwayaId = null;
 // يضبط القائمة على القيمة المخزَّنة، ويضيفها إن لم تكن فيها لئلا يمسحها الحفظ
 function setSelectKeep(id, value) {
   const el = document.getElementById(id), v = value || '';
-  if (![...el.options].some(o => o.value === v)) el.add(new Option(v, v));
+  [...el.options].forEach(o => { if (o.dataset.kept) o.remove(); });
+  if (![...el.options].some(o => o.value === v)) { const o = new Option(v, v); o.dataset.kept = '1'; el.add(o); }
   el.value = v;
+}
+
+// يملأ تاريخ الرواية كما هو مخزَّن، ومنه «غرة» و«ضحوة الخميس ١٥» والشهر الميلادي، لئلا يمسحه الحفظ
+function setRiwayaDate(r) {
+  const type = r.date_type || 'هجري';
+  document.getElementById('rw-dtype').value = type;
+  fillMonthSelect('rw-month', type); fillDaySelect('rw-day-num', type);
+  document.querySelectorAll('#modal-riwaya .dtt-btn').forEach(b => b.classList.toggle('active', b.textContent.trim() === type));
+  const parts = (r.date_day || '').trim().split(/\s+/).filter(Boolean);
+  const wdays = [...document.getElementById('rw-day-wday').options].filter(o => o.value && !o.dataset.kept).map(o => o.value);
+  const num = /^[٠-٩]+$/.test(arNum(parts[parts.length-1] || '')) ? arNum(parts.pop()) : '';
+  const wday = wdays.includes(parts[parts.length-1]) ? parts.pop() : '';
+  setSelectKeep('rw-day-name', parts.join(' '));
+  setSelectKeep('rw-day-wday', wday);
+  setSelectKeep('rw-day-num', num);
+  setSelectKeep('rw-month', r.date_month);
+  document.getElementById('rw-year').value = r.date_year || '';
 }
 
 async function editRiwayaFull(riwayaId) {
@@ -3233,22 +3251,7 @@ async function editRiwayaFull(riwayaId) {
   document.getElementById('rw-wakala').value = data.wakala || 'أصالة';
   document.getElementById('rw-masmouat').value = data.masmouat || '';
 
-  // Parse date_day (e.g. "يوم الأربعاء ١٦")
-  const dayParts = (data.date_day||'').split(' ');
-  if(dayParts.length>=3) {
-    document.getElementById('rw-day-name').value = dayParts[0];
-    document.getElementById('rw-day-wday').value = dayParts[1];
-    document.getElementById('rw-day-num').value = dayParts[2];
-  } else if(dayParts.length===2) {
-    document.getElementById('rw-day-name').value = dayParts[0];
-    document.getElementById('rw-day-num').value = dayParts[1];
-  } else if(dayParts.length===1 && dayParts[0]) {
-    document.getElementById('rw-day-num').value = dayParts[0];
-  }
-
-  document.getElementById('rw-month').value = data.date_month || '';
-  document.getElementById('rw-year').value = data.date_year || '';
-  document.getElementById('rw-dtype').value = data.date_type || 'هجري';
+  setRiwayaDate(data);
 
   // Update modal title
   document.querySelector('#modal-riwaya .modal h3').textContent = '✏️ تعديل شيخ رواية';
