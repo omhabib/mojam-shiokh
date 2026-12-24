@@ -1472,13 +1472,13 @@ try{ localStorage.removeItem('theme'); }catch(e){}
 <div class="modal-bg" id="modal-vitals" style="z-index:100000">
 <div class="modal" style="width:640px">
   <button class="modal-close" onclick="vtDone&&vtDone('back')">✕</button>
-  <h3>🔗 ربط الحقول بالترجمة</h3>
+  <h3>🔗 الربط بالترجمة المطولة</h3>
   <p class="vt-note">راجع ما سيتغير تبعًا لتعديلك، ولك أن تعدل النص هنا. ولا يُحفظ إلا ما اخترته.</p>
   <div id="vt-list"></div>
   <div class="modal-footer" style="flex-wrap:wrap">
     <button class="btn btn-ghost" onclick="vtDone&&vtDone('back')">رجوع</button>
-    <button class="btn btn-soft" onclick="vtDone&&vtDone('skip')">احفظ تعديلي وحده</button>
-    <button class="btn btn-gold" onclick="vtDone&&vtDone('ok')">احفظ مع المحدد ←</button>
+    <button class="btn btn-soft" id="vt-skip" onclick="vtDone&&vtDone('skip')">احفظ تعديلي وحده</button>
+    <button class="btn btn-gold" id="vt-ok" onclick="vtDone&&vtDone('ok')">احفظ مع المحدد ←</button>
   </div>
 </div>
 </div>
@@ -2177,9 +2177,12 @@ async function saveRawu() {
   if (!sid) { showToast('اختر شيخًا من المعجم', true); return; }
   const teacher = allShuyookhSh.find(s => s.id === detailSheikhShId);
   const rec = { sheikh_id: parseInt(sid), rawi_id: detailSheikhShId, rawi_name: teacher ? (teacher.name_short || null) : null, ijaza_type: document.getElementById('rawu-type').value, wakala: document.getElementById('rawu-wakala').value || 'أصالة' };
+  const link = rec.rawi_name ? await tlReview('riwaya', rec.sheikh_id, null, rec) : { save: async () => {} };
+  if (!link) return;
   const { error } = await sb.from('sheikh_riwaya').insert(rec);
   if (error) { showToast('خطأ: ' + error.message, true); return; }
   showToast('✓ تمت الإضافة إلى القائمة');
+  await link.save();
   closeModal('modal-add-rawu');
   await openDetailSh(detailSheikhShId);
 }
@@ -2579,6 +2582,22 @@ function vtFields(r, k){
   const y = +vtNorm(String(r[k+'_date']||'')).s.replace(/\D/g,'') || 0;
   return { dayText: (r[k+'_day']||'').trim(), wd: d.wd, num: d.num, month: m ? m[1] : (r[k+'_month']||''), year: y, type: r[k+'_type'] || 'هجري', place: (r[k+'_place']||'').trim() };
 }
+// التواريخ المذكورة في مقطع من النص المبسط يبدأ عند ve
+function vtSegs(n, text, ve, cl){
+  const segs = [];
+  for (const m of cl.matchAll(new RegExp(VT_DATE, 'gd'))) {
+    const g = m.groups, ix = m.indices.groups, yr = +g.yr, mo = g.mon ? vtMonth(g.mon) : null;
+    const type = g.suf ? (g.suf[0] === 'ه' ? 'هجري' : 'ميلادي') : mo ? (mo[2] === 'ه' ? 'هجري' : 'ميلادي') : yr > 1700 ? 'ميلادي' : 'هجري';
+    if (type === 'هجري' ? yr < 1200 || yr > 1500 : yr < 1780 || yr > 2100) continue;
+    const sp = x => ix[x] ? [n.map[ve+ix[x][0]], vtEnd(n, text, ve+ix[x][1])] : null;
+    const trimmed = m[0].length - m[0].trimStart().length;
+    segs.push({ s: n.map[ve+m.index+trimmed], e: vtEnd(n, text, ve+m.index+m[0].length), ns: m.index, ne: m.index+m[0].length, type, year: yr, month: mo ? mo[1] : '',
+      wd: g.wd ? VT_WD[g.wd.replace(/^ال/,'')] : '', num: g.num ? (VT_ORD[g.num] || +g.num) : 0,
+      dayText: g.day || g.num ? (g.day ? text.slice(...sp('pfx')).trim()+' '+VT_WD[g.wd.replace(/^ال/,'')] : '').trim() + (g.num ? ' '+(g.num === 'غره' ? 'غرة' : arNum(VT_ORD[g.num] || +g.num)) : '') : '',
+      sp: { year: sp('yr'), month: sp('mon'), num: sp('num'), wd: sp('wd') } });
+  }
+  return segs;
+}
 function vtFind(text, k){
   text = text || ''; if (!VT_OK) return [];
   const n = vtNorm(text), out = [];
@@ -2590,18 +2609,7 @@ function vtFind(text, k){
     const rest = n.s.slice(ve, ve+260);
     if (!VT_NEXT.test(rest)) continue;
     VT_STOP.lastIndex = 0; const st = VT_STOP.exec(rest);
-    const cl = rest.slice(0, st ? st.index : rest.length), segs = [];
-    for (const m of cl.matchAll(new RegExp(VT_DATE, 'gd'))) {
-      const g = m.groups, ix = m.indices.groups, yr = +g.yr, mo = g.mon ? vtMonth(g.mon) : null;
-      const type = g.suf ? (g.suf[0] === 'ه' ? 'هجري' : 'ميلادي') : mo ? (mo[2] === 'ه' ? 'هجري' : 'ميلادي') : yr > 1700 ? 'ميلادي' : 'هجري';
-      if (type === 'هجري' ? yr < 1200 || yr > 1500 : yr < 1780 || yr > 2100) continue;
-      const sp = x => ix[x] ? [n.map[ve+ix[x][0]], vtEnd(n, text, ve+ix[x][1])] : null;
-      const trimmed = m[0].length - m[0].trimStart().length;
-      segs.push({ s: n.map[ve+m.index+trimmed], e: vtEnd(n, text, ve+m.index+m[0].length), ns: m.index, ne: m.index+m[0].length, type, year: yr, month: mo ? mo[1] : '',
-        wd: g.wd ? VT_WD[g.wd.replace(/^ال/,'')] : '', num: g.num ? (VT_ORD[g.num] || +g.num) : 0,
-        dayText: g.day || g.num ? (g.day ? text.slice(...sp('pfx')).trim()+' '+VT_WD[g.wd.replace(/^ال/,'')] : '').trim() + (g.num ? ' '+(g.num === 'غره' ? 'غرة' : arNum(VT_ORD[g.num] || +g.num)) : '') : '',
-        sp: { year: sp('yr'), month: sp('mon'), num: sp('num'), wd: sp('wd') } });
-    }
+    const cl = rest.slice(0, st ? st.index : rest.length), segs = vtSegs(n, text, ve, cl);
     // المكان: ما يلي الفعل مباشرة بعد «في» أو الباء، إلى التاريخ أو الفاصلة
     let place = null;
     const pm = cl.match(/^ (?:رحمها? الله )?(?:(في )|ب(?=[ء-ي]))(?!سنه|عام|شهر|يوم|ليله|تاريخ|اليوم|حدود|نحو|غره|الساعه|\d)/);
@@ -2746,7 +2754,9 @@ function vtPlan(old, rec){
 function vtApply(rec, chosen){
   const out = { ...rec };
   chosen.filter(i => i.dir === 'field').forEach(i => Object.assign(out, i.set));
-  chosen.filter(i => i.dir === 'text').sort((a,b) => b.s-a.s).forEach(i => { const t = out.tarjama_mine || ''; out.tarjama_mine = t.slice(0, i.s) + (i.pre||'') + i.after + (i.post||'') + t.slice(i.e); });
+  chosen.filter(i => i.dir === 'text').sort((a,b) => b.s-a.s).forEach(i => { const t = out.tarjama_mine || '';
+    if (i.wipe && !i.after.trim()) { const b = t.slice(0, i.s).replace(/\n[ \t]*$/, ''), a = t.slice(i.e); out.tarjama_mine = b ? b + a : a.replace(/^\s+/, ''); return; }
+    out.tarjama_mine = t.slice(0, i.s) + (i.pre||'') + i.after + (i.post||'') + t.slice(i.e); });
   return out;
 }
 
@@ -2810,6 +2820,12 @@ let vtDone = null, vtItems = [];
 function vtReview(old, rec){
   let plan; try { plan = vtPlan(old || {}, rec); } catch(e) { console.warn('ربط الترجمة:', e); return Promise.resolve(rec); }
   if (!plan.items.length) { if (plan.notes.length) setTimeout(() => showToast(plan.notes[0]), 3200); return Promise.resolve(rec); }
+  return vtAsk(plan, rec);
+}
+// تعرض المقترحات، وتعيد السجل بعد ما اختير منها
+function vtAsk(plan, rec, del){
+  document.getElementById('vt-skip').textContent = del ? 'احذف السجل وحده' : 'احفظ تعديلي وحده';
+  document.getElementById('vt-ok').textContent = del ? 'احذف مع المحدد ←' : 'احفظ مع المحدد ←';
   vtItems = plan.items;
   document.getElementById('vt-list').innerHTML = plan.items.map((i, n) => {
     const row = (l, h) => '<div class="vt-row"><span>'+l+'</span><div>'+h+'</div></div>', head = t => '<div class="vt-h">'+t+'</div>';
@@ -2817,11 +2833,14 @@ function vtReview(old, rec){
       '<label class="vt-opt"><input type="radio" name="vt-'+n+'" value="field"'+(i.text ? '' : ' disabled')+'> الصواب ما في الحقل: <b>'+esc(i.before)+'</b></label>'+
       '<label class="vt-opt"><input type="radio" name="vt-'+n+'" value="text"> الصواب ما في الترجمة: <b>'+esc(i.after)+'</b></label>'+
       '<label class="vt-opt"><input type="radio" name="vt-'+n+'" value="" checked> اتركهما كما كتبتهما</label></div>';
-    return '<div class="vt-item"><label class="vt-opt vt-h"><input type="checkbox" id="vt-c-'+n+'" checked> '+(i.dir === 'text' ? '📝 ' : '📅 ')+i.title+'</label>'+
-      (i.before ? row('الآن', '<span class="vt-old">'+esc(i.before)+'</span>') : '')+
-      row(i.before ? 'يصير' : 'يُضاف', i.dir === 'text' || i.place ? '<textarea id="vt-v-'+n+'" rows="2">'+esc(i.after)+'</textarea>' : '<b>'+esc(i.after)+'</b>')+'</div>';
+    return '<div class="vt-item"><label class="vt-opt vt-h"><input type="checkbox" id="vt-c-'+n+'"'+(i.off || i.wipe ? '' : ' checked')+'> '+(i.dir === 'text' ? '📝 ' : '📅 ')+i.title+'</label>'+
+      (i.ctx ? '<p class="vt-note" style="margin:4px 0 0">'+esc(i.ctx)+'</p>' : '')+
+      (i.before ? row(i.del ? 'يُحذف' : 'الآن', '<span class="vt-old">'+esc(i.before)+'</span>') : '')+
+      (i.del ? '' : row(i.label || (i.before ? 'يصير' : 'يُضاف'), i.dir === 'text' || i.place ? '<textarea id="vt-v-'+n+'" rows="2">'+esc(i.after)+'</textarea>' : '<b>'+esc(i.after)+'</b>'))+'</div>';
   }).join('') + plan.notes.map(x => '<p class="vt-note">ℹ️ '+esc(x)+'</p>').join('');
+  vtItems.forEach((i, n) => { const ta = document.getElementById('vt-v-'+n), c = document.getElementById('vt-c-'+n); if (ta && c) ta.addEventListener('input', () => { c.checked = true; }); });
   openModal('modal-vitals');
+  document.querySelectorAll('#vt-list textarea').forEach(t => { t.style.height = Math.min(t.scrollHeight + 4, 280) + 'px'; });
   return new Promise(res => { vtDone = m => {
     closeModal('modal-vitals'); vtDone = null;
     if (m === 'back') return res(null);
@@ -2835,6 +2854,288 @@ function vtReview(old, rec){
     });
     res(vtApply(rec, pick));
   }; });
+}
+
+// ═══════════════════════════════
+// ربط سجلات الأخذ وشيوخ الرواية بالترجمة المطولة
+// يقترح عبارة السجل وموضعها في الترجمة عند الإضافة، ويعدل عبارته أو يعرضها عند التعديل والحذف. ولا يُحفظ شيء إلا بعد عرضه
+// ═══════════════════════════════
+const TL_VERB = !VT_OK ? null : new RegExp('(?<![ء-ي])(?:ثم )?(?:و|ف)?(?:قد )?(?:اجازني|اجازتني|اجازنا|اجازتنا|اجازت? (?:لي|لنا|الجميع|جميع|الحاضرين|عامه|زوج|الزوج|ذريت|الذريه|طلاب|الطلاب|والد|اخو|من |كل )|اجزت|سمعت|سمعنا|قرات|قرانا|اسمعني|اسمعنا|اسمعتني|اسمعتنا|اتصلت|اتصلنا|زرته|زرتها|زرناه|زرناها|لقيته|لقيتها|لقيناه|لقيناها|التقيت|التقينا|ناولني|ناولنا|انشدني|انشدنا|حدثني|حدثنا|كتب لي|كتب لنا|استجزت|استجزته|استجزتها|استجزناه|استجزناها|استجازه|استجازها|شملتني|صافحني|صافحته|حضرت)(?![ء-ي])', 'g');
+const TL_OWN = /^(?:و|ثم |قد )*(?:اجاز|اجز|سمع|قرا|اسمع|اتصل|زرت|زرنا|لقيت|لقينا|التقي|ناول|انشد|حدث|كتب ل|كتبت|استج|استدع|شمل|صافح|حضر|اتمم|شرع|جدد|ارسل|بعث|دخل|اخذت|اخذنا)/;
+const tlDate = f => vtDateText(f).replace(/(?<=\S) سنة (?=[٠-٩])/, ' '); // «٧ شوال ١٤٤٤هـ»
+const tlN = t => vtNorm(t || '').s.replace(/[^\dء-ي]+/g, ' ').trim();
+const tlFem = s => /(?:^|\s)(?:بنت|ابنة)\s/.test(s.name_full || s.name_short || '');
+const tlF = r => vtFields({ x_day: r.date_day, x_month: r.date_month, x_date: r.date_year, x_type: r.date_type }, 'x');
+function tlKey(g){ // مفتاح لترتيب التواريخ بالهجري
+  if (!g.year) return 0;
+  const L = g.type === 'ميلادي' ? MONTHS_M : MONTHS_H, mi = L.indexOf(g.month) + 1;
+  if (g.type === 'ميلادي') { if (!VT_HF) return 0; const h = vtG2H(Date.UTC(g.year, (mi || 1) - 1, g.num || 1)); return h.y*10000 + (mi ? h.m*100 : 0) + (g.num ? h.d : 0); }
+  return g.year*10000 + mi*100 + (mi ? g.num || 0 : 0);
+}
+// موضع عبارة داخل نص مهما اختلف تشكيلها ورسمها: [البداية، النهاية] أو null
+function tlAt(text, q, from, to){
+  const n = vtNorm(text), w = vtNorm(q || '').s.trim(); if (!w) return null;
+  for (let i = n.s.indexOf(w); i >= 0; i = n.s.indexOf(w, i+1)) {
+    if (/[ء-ي\d]/.test(n.s[i+w.length] || '') || (/[ء-ي\d]/.test(n.s[i-1] || '') && !/(?:^|[^ء-ي])[وفبل]$/.test(n.s.slice(0, i)))) continue;
+    const s = n.map[i], e = vtEnd(n, text, i+w.length);
+    if (s >= (from || 0) && e <= (to === undefined ? text.length : to)) return [s, e];
+  }
+  return null;
+}
+// عبارات أخذ صاحب المعجم في الترجمة، وكل عبارة بتواريخها
+function tlUnits(text){
+  if (!TL_VERB || !text) return [];
+  const out = []; let at = 0;
+  text.split('\n').forEach((ln, i) => {
+    const n = vtNorm(ln), st = [];
+    for (const m of n.s.matchAll(TL_VERB)) {
+      const b = n.s.slice(0, m.index);
+      if ((b.match(/\(/g)||[]).length > (b.match(/\)/g)||[]).length) continue;
+      if (!st.length || /[.؛]\s*$/.test(b) || /^ثم /.test(m[0])) st.push(m.index);
+    }
+    st.forEach((x, j) => {
+      const s = n.map[x], raw = ln.slice(s, j+1 < st.length ? n.map[st[j+1]] : ln.length), e = s + raw.trimEnd().length;
+      const t = ln.slice(s, e), nn = vtNorm(t), segs = vtSegs(nn, t, 0, nn.s).map(g => vtShift(g, at+s));
+      out.push({ line: i, ls: at, le: at + ln.trimEnd().length, s: at+s, e: at+e, first: !j && !ln.slice(0, s).trim(), segs });
+    });
+    at += ln.length + 1;
+  });
+  return out;
+}
+function vtShift(g, d){ const sp = {}; for (const k in g.sp) sp[k] = g.sp[k] && g.sp[k].map(x => x+d); return { ...g, s: g.s+d, e: g.e+d, sp }; }
+
+// ── صياغة عبارة الأخذ ──
+function tlMujaz(r, fem){
+  let L = r.mujaz_lahum; if (typeof L === 'string') { try { L = JSON.parse(L || '[]'); } catch(e) { L = []; } }
+  L = Array.isArray(L) ? L : [];
+  const M = { 'الزوجة':'زوجي','من يدرك':'ذريتي','من يُدرك':'ذريتي' }, kids = L.some(x => DHURRIYA.some(c => c.name === x));
+  const rest = L.filter(x => x !== 'لي فقط').map(x => kids && M[x] === 'ذريتي' ? 'من يدرك من ذريتي' : M[x] || x);
+  const me = !L.length || L.includes('لي فقط'), v = fem ? 'أجازت' : 'أجاز';
+  return { text: (me ? v+'ني' : v) + rest.map((x, i) => (me || i ? ' و' : ' ')+x).join(''), alone: !rest.length };
+}
+function tlAkhzText(r, fem){
+  const c = (r.content || '').trim().replace(/[\s.،؛]+$/, ''), cn = tlN(c), on = fem ? 'عليها' : 'عليه', ta = fem ? 'ت' : '', type = r.akhz_type || '';
+  let t;
+  if (c && TL_OWN.test(cn)) t = c;
+  else if (type === 'مسموع') t = 'سمعت '+on+(c ? ' '+c : '');
+  else if (type === 'إنشادة') t = 'أنشد'+ta+'ني'+(c ? ' '+c : '');
+  else if (type === 'مناولة') t = 'ناول'+ta+'ني'+(c ? ' '+c : '');
+  else {
+    const m = tlMujaz(r, fem);
+    t = m.text + (type === 'إجازة خاصة' ? ' إجازة خاصة' : type === 'مكاتبة' ? ' مكاتبة' : m.alone && !cn.includes('عامه') ? ' عامة' : '') + (c ? (/^(?:ب|في |على |عامه|مشافه|كتاب|مكاتب)/.test(cn) ? ' ' : '، ')+c : '');
+  }
+  const has = x => tlAt(t, x);
+  if (r.subtype === 'مكاتبة' && !/مكاتب|كتاب/.test(tlN(t))) t += ' مكاتبة';
+  if (r.reader && r.subtype === 'سماعاً بقراءة' && !has(r.reader)) { const at = t.search(/[،,]?\s+و[ًٌٍَُِّْ]*أ[ًٌٍَُِّْ]*جاز/), q = ' بقراءة '+r.reader.trim(); t = at > 0 ? t.slice(0, at)+q+t.slice(at) : t+q; }
+  if (r.mustadei && r.subtype === 'باستدعاء' && !has(r.mustadei)) { const p = tlAt(t, 'على استدعائي'); t = p ? t.slice(0, p[1])+' الذي قدمه '+r.mustadei.trim()+t.slice(p[1]) : t+' باستدعاء '+r.mustadei.trim(); }
+  const d = tlDate(tlF(r)), nn = vtNorm(t);
+  if (d && !vtSegs(nn, t, 0, nn.s).length) t += (c.length > 90 && c.includes('،') ? '، وذلك ' : ' ')+vtNeedsIn(d)+d;
+  return arText(t)+'.';
+}
+// موضع عبارة جديدة: بحسب تاريخها بين عبارات الأخذ، وقبل سطر الوفاة
+function tlPlace(text, key){
+  const sp = /\n /.test(text) ? '\n ' : '\n', end = text.trimEnd().length;
+  if (!end) return { s: 0, e: text.length, pre: '', post: '', then: '' };
+  const after = (e, then) => ({ s: e, e, pre: sp, post: '', then: then || '' });
+  const U = tlUnits(text), D = U.map(u => ({ u, k: Math.max(0, ...u.segs.map(tlKey)) }));
+  if (U.length) {
+    if (!key) return after(U[U.length-1].le);
+    const dated = D.filter(x => x.k), prev = dated.filter(x => x.k <= key).pop();
+    if (prev) return after(prev.u.le, prev.k < key ? 'ثم ' : 'و');
+    if (dated.length && dated[0].u.first) return dated[0].u.ls ? { s: dated[0].u.ls-1, e: dated[0].u.ls-1, pre: sp, post: '', then: '' } : { s: 0, e: 0, pre: '', post: sp, then: '' };
+    return after((dated.length ? dated[0] : D[D.length-1]).u.le);
+  }
+  const c = vtFind(text, 'death')[0];
+  if (c) {
+    const ls = text.lastIndexOf('\n', c.s-1) + 1;
+    if (ls > 0) return { s: ls-1, e: ls-1, pre: sp, post: '', then: '' };
+  }
+  return after(end);
+}
+const tlCtx = (text, s) => { const b = text.slice(0, s).trimEnd(); return b ? 'بعد: «'+(b.length > 60 ? '…'+b.slice(-60).replace(/^\S*\s/, '') : b)+'»' : text.trim() ? 'في أول الترجمة' : ''; };
+// عبارة السجل في الترجمة: أقربها إلى تاريخه وأسمائه ومحتواه
+function tlLocate(text, r){
+  const f = tlF(r), names = [r.mustadei, r.reader].filter(Boolean), c = tlN(r.content), cw = c.split(' ').filter(w => w.length > 3);
+  let best = null, tie = false;
+  for (const u of tlUnits(text)) {
+    const t = text.slice(u.s, u.e), tn = tlN(t);
+    const g = f.year ? u.segs.find(g => g.type === f.type && g.year === f.year && (!f.month || !g.month || g.month === f.month) && (!f.num || !g.num || g.num === f.num)) : null;
+    if (f.year && !g && u.segs.length) continue;
+    const name = names.filter(x => tlAt(t, x)).length, full = c.length > 5 && tn.includes(c);
+    const share = cw.length ? cw.filter(w => tn.includes(w)).length / cw.length : 0;
+    if (!(g ? g.month || g.num || !f.month || name || share > 0.5 : full || (name && share > 0.6))) continue;
+    const score = (g ? 4 + (g.month ? 1 : 0) + (g.num ? 1 : 0) : 0) + name*2 + (full ? 3 : 0) + share*2;
+    if (!best || score > best.score + 1e-9) { best = { ...u, g, score, full, share }; tie = false; } else if (Math.abs(score - best.score) < 1e-9) tie = true;
+  }
+  return best && !tie ? best : null;
+}
+function tlAkhzPlan(sheikh, old, rec){
+  const text = sheikh.tarjama_mine || '', items = [], notes = [], fem = tlFem(sheikh);
+  if (!VT_OK) return { items, notes };
+  const add = off => {
+    const p = tlPlace(text, tlKey(tlF(rec))), t = tlAkhzText(rec, fem);
+    items.push({ dir: 'text', off, title: 'إضافة هذا الأخذ إلى الترجمة', before: '', after: p.then+t, ctx: tlCtx(text, p.s), s: p.s, e: p.e, pre: p.pre, post: p.post });
+  };
+  if (!old) {
+    const u = tlLocate(text, rec);
+    if (u && u.full) return { items, notes };
+    if (u && u.g) notes.push('في الترجمة عبارة بهذا التاريخ، فلم أحدد الإضافة: «'+text.slice(u.s, u.e)+'»');
+    add(!!(u && u.g)); return { items, notes };
+  }
+  const u = tlLocate(text, old);
+  if (!rec) { // حذف
+    if (u) items.push({ dir: 'text', wipe: true, title: 'عبارته في الترجمة، فعدلها أو امسحها إن شئت', before: '', label: 'العبارة', after: text.slice(u.s, u.e), s: u.s, e: u.e });
+    return { items, notes };
+  }
+  const V = x => tlN(x), ch = k => V(old[k]) !== V(rec[k]), fo = tlF(old), fn = tlF(rec), chD = !vtSameDate(fo, fn) || V(fo.dayText) !== V(fn.dayText);
+  const mo = tlMujaz(old, fem).text, mn = tlMujaz(rec, fem).text, left = [];
+  if (!chD && mo === mn && !['content','mustadei','reader','akhz_type','subtype'].some(ch)) return { items, notes };
+  if (!u) {
+    if (text.trim()) notes.push('لم أجد عبارة هذا السجل في الترجمة. فإن كانت فيها بلفظ آخر فعدلها من نافذة الشيخ، ولا تُضفها هنا.');
+    add(!!text.trim()); return { items, notes };
+  }
+  let out = text.slice(u.s, u.e);
+  if (chD) {
+    if (u.g && (fn.year || fn.month)) out = vtRewrite(text, { s: u.s, e: u.e, ve: u.s, segs: [u.g], place: null }, fn, fo);
+    else if (!u.g && fn.year && !u.segs.length) { const d = tlDate(fn), b = out.replace(/[\s.]+$/, ''); out = b+' '+vtNeedsIn(d)+d+'.'; }
+    else left.push('التاريخ');
+  }
+  const swap = (a, b, name) => { const p = a && b && tlAt(out, a.trim()); if (p) out = out.slice(0, p[0]) + arText(b.trim()) + out.slice(p[1]); else if (!(b && tlAt(out, b)) || (a && tlN(a).includes(tlN(b)))) left.push(name); };
+  const clean = x => (x || '').trim().replace(/[\s.،؛]+$/, '');
+  if (ch('content')) swap(clean(old.content), clean(rec.content), 'المحتوى');
+  if (ch('mustadei')) swap(old.mustadei, rec.mustadei, 'المستدعي');
+  if (ch('reader')) swap(old.reader, rec.reader, 'القارئ');
+  if (mo !== mn) swap(mo, mn, 'المجاز لهم');
+  if (ch('akhz_type')) left.push('نوع الأخذ'); if (ch('subtype')) left.push('الطريقة');
+  if (left.length) notes.push('لم أغير في العبارة: '+left.join('، ')+'. فعدلها في المربع إن احتاجت.');
+  items.push({ dir: 'text', title: 'عبارة هذا الأخذ في الترجمة', before: text.slice(u.s, u.e), after: out, s: u.s, e: u.e });
+  return { items, notes };
+}
+
+// ── شيوخ الرواية: قائمة «يروي عن» ──
+function tlList(text){
+  if (!VT_OK) return null;
+  const n = vtNorm(text), S = n.s, re = /(?<![ء-ي])(?:و|ف)?(?:يروي|تروي)(?![ء-ي])[^:،.()\n]{0,60}?(?<![ء-ي])عن(?![ء-ي])/g;
+  let m; while ((m = re.exec(S))) { const b = S.slice(0, m.index); if ((b.match(/\(/g)||[]).length <= (b.match(/\)/g)||[]).length) break; }
+  if (!m) return null;
+  let i = m.index + m[0].length, depth = 0, from = i;
+  const colon = S.slice(i).match(/^[^،.()\n]{0,60}:/); if (colon) from = i = i + colon[0].length;
+  // قائمة نقاط أو أرقام، كل شيخ في سطر
+  if (/^\s*\n/.test(S.slice(i))) {
+    const ents = [], BL = /^( *)(▪|•|●|\*|-|(\d+) ?([).-]))( *)(?=\S)/; let at = S.indexOf('\n', i) + 1, miss = 0;
+    while (at < S.length) {
+      const nl = S.indexOf('\n', at), end = nl < 0 ? S.length : nl, ln = S.slice(at, end), b = ln.match(BL);
+      if (b) {
+        miss = 0; const a = at + b[0].length, w = S.slice(a, end).replace(/[\s.،]+$/, ''), nm = w.match(/^[^:،(\[{]*/)[0];
+        ents.push({ s: n.map[a], e: vtEnd(n, text, a + w.length), ls: n.map[at], le: vtEnd(n, text, at + ln.trimEnd().length), t: nm.trim(), rest: w.length > nm.length, ind: b[1], num: +b[3] || 0, sep: b[4] || '', mark: b[2], gap: b[5] });
+      } else if (ln.trim() && (++miss > 2 || tlUnits(ln).length || vtFind(ln, 'death').length)) break;
+      if (nl < 0) break; at = nl + 1;
+    }
+    if (ents.length) { const l = ents[ents.length-1]; return { s: n.map[m.index], at: l.le, ents, pre: '\n'+l.ind+(l.num ? arNum(l.num+1)+l.sep : l.mark)+l.gap }; }
+  }
+  const cuts = [];
+  for (; i < S.length; i++) {
+    const c = S[i];
+    if (c === '(' || c === '[' || c === '{') depth++; else if (c === ')' || c === ']' || c === '}') depth = Math.max(0, depth-1);
+    else if (c === '\n') break;
+    else if (!depth && (c === '.' || c === '؛')) break;
+    else if (!depth && c === '،') { TL_VERB.lastIndex = 0; const r = S.slice(i+1), v = TL_VERB.exec(r); if (v && !r.slice(0, v.index).trim()) break; cuts.push(i); }
+  }
+  // الخاتمة: «وغيرهم» ونحوها
+  const body = S.slice(from, i), tail = body.match(/[،\s]*(?<![ء-ي])و(?:غيرهم|غيرهما|غيره|اخرين|اخرون|جماعه|سواهم)(?![ء-ي])[^،()]{0,40}$/), stop = tail ? from + tail.index : from + body.trimEnd().length;
+  const P = [from, ...cuts.filter(x => x < stop).map(x => x+1), stop + 1], ents = [];
+  for (let j = 0; j+1 < P.length; j++) {
+    let a = P[j], b = P[j+1] - 1; while (S[a] === ' ') a++; while (b > a && S[b-1] === ' ') b--;
+    if (b > a) ents.push({ s: n.map[a], e: vtEnd(n, text, b), t: S.slice(a, b) });
+  }
+  return { s: n.map[m.index], at: vtEnd(n, text, stop), ents };
+}
+const TL_SKIP = ['بن','ابن','محمد','الشيخ','شيخنا','والده','عن','ابي','ابو'];
+function tlEntry(L, name){
+  const want = tlN(name), W = want.split(' ').filter(w => !TL_SKIP.includes(w));
+  const nm = e => tlN(e.t.replace(/\(.*$/s, '')).replace(/^و(?=[ء-ي]{3})/, '');
+  return L.ents.find(e => nm(e) === want || (' '+nm(e)+' ').includes(' '+want+' ')) ||
+    (W.length > 1 ? L.ents.find(e => { const E = nm(e).split(' '), K = E.filter(w => !TL_SKIP.includes(w)); return W.every(w => E.includes(w)) || (K.length > 1 && K.every(w => want.split(' ').includes(w))); }) : null) || null;
+}
+function tlParen(r){
+  const T = { 'إجازة خاصة':'إجازة خاصة','إجازة كتابة':'كتابةً','إجازة مشافهة':'مشافهةً','قراءة':'قراءةً','قراءة وإجازة':'قراءةً وإجازة','سماع':'سماعًا','حضور بلا إجازة':'حضورًا بلا إجازة','إجازة في الطريقة':'في الطريقة','تدبُّج':'تدبُّجًا' };
+  const m = (r.masmouat || '').trim().replace(/[\s.،؛]+$/, ''), t = T[r.ijaza_type] || '', d = tlDate(tlF(r));
+  const p = [m, t && !tlN(m).includes(tlN(t)) ? t : '', r.wakala === 'وكالة' ? 'وكالةً' : ''].filter(Boolean).join('، ');
+  return arText(p && d ? p+' '+vtNeedsIn(d)+d : p || d);
+}
+function tlRiwayaPlan(sheikh, old, rec){
+  const text = sheikh.tarjama_mine || '', items = [], notes = [];
+  if (!VT_OK) return { items, notes };
+  const L = tlList(text), wrap = p => !p ? '' : /^\{[^{}]*\}$/.test(p) ? p : ' ('+p+')', str = r => arText(r.rawi_name.trim()) + wrap(tlParen(r));
+  const add = off => {
+    if (L && L.ents.length) { items.push({ dir: 'text', off, title: 'إضافة شيخ الرواية إلى الترجمة', before: '', after: L.pre ? L.pre.trimStart()+str(rec)+'.' : '، و'+str(rec), pre: L.pre ? L.pre.slice(0, L.pre.length - L.pre.trimStart().length) : '', ctx: tlCtx(text, L.at), s: L.at, e: L.at }); return; }
+    const t = (tlFem(sheikh) ? 'تروي' : 'يروي')+' عن '+str(rec)+'.', b = vtFind(text, 'birth')[0], sp = /\n /.test(text) ? '\n ' : '\n';
+    if (!text.trim()) items.push({ dir: 'text', off, title: 'إضافة شيخ الرواية إلى الترجمة', before: '', after: t, s: 0, e: text.length });
+    else if (b) { const nl = text.indexOf('\n', b.s), at = text.slice(0, nl < 0 ? text.length : nl).trimEnd().length; items.push({ dir: 'text', off, title: 'إضافة شيخ الرواية إلى الترجمة', before: '', after: t, ctx: tlCtx(text, at), s: at, e: at, pre: sp }); }
+    else items.push({ dir: 'text', off, title: 'إضافة شيخ الرواية إلى الترجمة', before: '', after: t, ctx: 'في أول الترجمة', s: 0, e: 0, post: sp });
+  };
+  const bare = r => /^(?:والده|والدته|جده|عمه|خاله|اخيه|اخوه)$/.test(tlN(r.masmouat));
+  if (!old) {
+    const en = L && tlEntry(L, rec.rawi_name);
+    if (en || tlAt(text, rec.rawi_name)) {
+      const p = tlParen(rec);
+      if (en && p && !en.rest && !en.t.includes('(') && !bare(rec) && !/(?:^| )و?(?:اخذ|حضر|سمع|قرا|اجاز|تدبج|لازم|حفظ|درس)/.test(en.t) && !tlN(en.t).includes(tlN(p))) { const b = text.slice(en.s, en.e); items.push({ dir: 'text', title: 'ما أخذه عنه', before: b, after: b+wrap(p), s: en.s, e: en.e }); }
+      return { items, notes };
+    }
+    const W = tlN(rec.rawi_name).split(' ').filter(w => !TL_SKIP.includes(w) && w !== 'عبد'), near = L && L.ents.find(e => { const E = tlN(e.t.replace(/\(.*$/s, '')).split(' '); return W.length && (W.filter(w => E.includes(w)).length > 1 || E.includes(W[W.length-1])); });
+    if (near) notes.push('في القائمة اسم قريب منه، فلم أحدد الإضافة: «'+text.slice(near.s, near.e)+'»');
+    add(!!near); return { items, notes };
+  }
+  const en = L && tlEntry(L, old.rawi_name);
+  if (!rec) {
+    if (en && en.ls !== undefined) {
+      const s = Math.max(0, en.ls-1);
+      items.push({ dir: 'text', off: true, del: true, title: 'حذفه من قائمة شيوخه في الترجمة', before: text.slice(en.ls, en.le).trim(), after: '', s, e: en.le });
+      if (en.num && en !== L.ents[L.ents.length-1]) notes.push('القائمة مرقمة، فإن حذفته فأعد ترقيم ما بعده من نافذة الشيخ.');
+    } else if (en && L.ents.length > 1) {
+      const i = L.ents.indexOf(en), first = i === 0, b = first ? text.slice(en.s, L.ents[1].e) : text.slice(L.ents[i-1].e, en.e);
+      items.push(first ? { dir: 'text', off: true, title: 'حذفه من قائمة شيوخه في الترجمة', before: b, after: text.slice(L.ents[1].s, L.ents[1].e).replace(/^و/, ''), s: en.s, e: L.ents[1].e }
+        : { dir: 'text', off: true, del: true, title: 'حذفه من قائمة شيوخه في الترجمة', before: b, after: '', s: L.ents[i-1].e, e: en.e });
+    }
+    return { items, notes };
+  }
+  const V = tlN, chN = V(old.rawi_name) !== V(rec.rawi_name), po = tlParen(old), pn = tlParen(rec);
+  if (!chN && V(po) === V(pn)) return { items, notes };
+  if (!en) { if (text.trim()) notes.push('لم أجد هذا الشيخ في قائمة «يروي عن». فإن كان فيها بلفظ آخر فعدله من نافذة الشيخ، ولا تُضفه هنا.'); add(!!text.trim()); return { items, notes }; }
+  let out = text.slice(en.s, en.e); const b = out, left = [];
+  if (chN) { const p = tlAt(out, old.rawi_name); if (p) out = out.slice(0, p[0]) + arText(rec.rawi_name.trim()) + out.slice(p[1]); else left.push('الاسم'); }
+  if (V(po) !== V(pn)) {
+    const m = (old.masmouat || '').trim(), p = po && tlAt(out, po), q = m && tlAt(out, m), nm = (rec.masmouat || '').trim();
+    if (p && pn) { const b0 = out.slice(0, p[0]), open = (b0.match(/\(/g)||[]).length > (b0.match(/\)/g)||[]).length; out = open || en.rest ? b0 + pn + out.slice(p[1]) : b0.trimEnd() + wrap(pn) + out.slice(p[1]); }
+    else if (q && nm && V(m) !== V(nm)) out = out.slice(0, q[0]) + arText(nm) + out.slice(q[1]);
+    else if (!out.includes('(') && !en.rest && pn) out += wrap(pn);
+    else left.push('المسموعات أو نوع الإجازة أو تاريخها');
+  }
+  if (left.length) notes.push('لم أغير في الترجمة: '+left.join('، ')+'. فعدلها في المربع إن احتاجت.');
+  items.push({ dir: 'text', title: 'ذكره في قائمة شيوخه في الترجمة', before: b, after: out, s: en.s, e: en.e });
+  return { items, notes };
+}
+
+// ── قبل حفظ السجل: يعرض المقترح، ويعيد null عند الرجوع ──
+async function tlReview(kind, sheikhId, old, rec){
+  const none = { save: async () => {} };
+  if (!sheikhId) return none;
+  const { data: s, error } = await sb.from('shuyookh').select('id,name_short,name_full,tarjama_mine').eq('id', sheikhId).single();
+  if (error || !s) return none;
+  let plan; try { plan = (kind === 'akhz' ? tlAkhzPlan : tlRiwayaPlan)(s, old, rec); } catch(e) { console.warn('ربط السجل بالترجمة:', e); return none; }
+  if (!plan.items.length) return none;
+  const base = s.tarjama_mine || '', out = await vtAsk(plan, { tarjama_mine: base }, !rec);
+  if (!out) return null;
+  const text = out.tarjama_mine || '';
+  return text === base ? none : { save: async () => {
+    // قد تكون الترجمة عُدلت من جهاز آخر والنافذة مفتوحة، فلا يُكتب فوقها
+    const { data: now, error: e0 } = await sb.from('shuyookh').select('tarjama_mine').eq('id', sheikhId).single();
+    if (e0 || !now || (now.tarjama_mine || '') !== base) { showToast('حُفظ السجل، وتغيرت الترجمة في أثناء ذلك فلم أعدلها', true); return; }
+    const { error: e1 } = await sb.from('shuyookh').update({ tarjama_mine: text || null }).eq('id', sheikhId);
+    if (e1) { showToast('حُفظ السجل، ولم تُحفظ الترجمة: '+e1.message, true); return; }
+    const m = allShuyookh.find(x => x.id === sheikhId); if (m) m.tarjama_mine = text || null;
+    if (detailSheikhId === sheikhId) { document.getElementById('d-sec-tarjama').style.display = text.trim() ? '' : 'none'; setRefHtml('d-tarjama-content', text); }
+  } };
 }
 
 // ═══════════════════════════════
@@ -3001,10 +3302,13 @@ async function saveAkhz() {
     date_type:document.getElementById('ak-dtype').value,
     mujaz_lahum:JSON.stringify(mujaz),
   };
+  const link=await tlReview('akhz',currentAkhzSheikhId,null,record);
+  if(!link){btn.textContent='حفظ ←';btn.disabled=false;return;}
   const{error}=await sb.from('akhz').insert(record);
   btn.textContent='حفظ ←';btn.disabled=false;
   if(error){showToast('خطأ: '+error.message,true);return;}
   showToast('✓ تم الحفظ');
+  await link.save();
   closeModal('modal-akhz');
   if(detailSheikhId && detailSheikhId===currentAkhzSheikhId) await loadDetailAkhz(currentAkhzSheikhId);
 }
@@ -3085,17 +3389,27 @@ async function saveAkhzEdit(id, btn) {
     date_type: document.getElementById('ea-dt').value,
     mujaz_lahum: JSON.stringify(mujazArr),
   };
+  btn.disabled = true;
+  const {data:old} = await sb.from('akhz').select('*').eq('id',id).single();
+  const link = old ? await tlReview('akhz', old.sheikh_id, old, updates) : { save: async () => {} };
+  if(!link) { btn.disabled = false; return; }
   const {error} = await sb.from('akhz').update(updates).eq('id',id);
-  if(error) { showToast('❌ '+error.message); return; }
+  if(error) { btn.disabled = false; showToast('❌ '+error.message); return; }
   btn.closest('.modal-overlay').remove();
   showToast('✅ تم التحديث');
+  await link.save();
   if(detailSheikhId) await loadDetailAkhz(detailSheikhId);
 }
 
 async function deleteAkhz(id) {
   if(!confirm('حذف هذا الأخذ؟'))return;
-  await sb.from('akhz').delete().eq('id',id);
+  const{data:old}=await sb.from('akhz').select('*').eq('id',id).single();
+  const link=old?await tlReview('akhz',old.sheikh_id,old,null):{save:async()=>{}};
+  if(!link)return;
+  const{error}=await sb.from('akhz').delete().eq('id',id);
+  if(error){showToast('خطأ: '+error.message,true);return;}
   showToast('✓ تم الحذف');
+  await link.save();
   if(detailSheikhId) await loadDetailAkhz(detailSheikhId);
 }
 
@@ -3167,10 +3481,6 @@ async function saveRiwaya() {
     const exact=allShuyookhSh.find(s=>(s.name_short||'').trim()===typed);
     if(exact) rawiId=exact.id;
   }
-  if(!rawiId&&typed){
-    const{data,error}=await sb.from('shuyookh_shuyookh').insert({name_short:typed}).select().single();
-    if(!error){rawiId=data.id;await loadShuyookhSh();}
-  }
   const rawiName=(allShuyookhSh.find(s=>s.id===rawiId)||{}).name_short||typed||null;
 
   const record={
@@ -3185,6 +3495,16 @@ async function saveRiwaya() {
     date_type:document.getElementById('rw-dtype').value,
   };
 
+  const oldRw=editingRiwayaId?(await sb.from('sheikh_riwaya').select('*').eq('id',editingRiwayaId).single()).data:null;
+  const link=editingRiwayaId&&!(oldRw&&oldRw.rawi_name)?{save:async()=>{}}:await tlReview('riwaya',oldRw?oldRw.sheikh_id:currentRiwayaSheikhId,oldRw,record);
+  if(!link)return;
+  // الاسم الجديد يُنشأ بعد المراجعة، لئلا يبقى إن رجعت
+  if(!rawiId&&typed){
+    const{data,error}=await sb.from('shuyookh_shuyookh').insert({name_short:typed}).select().single();
+    if(!error){rawiId=data.id;await loadShuyookhSh();}
+  }
+  record.rawi_id=rawiId;
+
   let error;
   if(editingRiwayaId) {
     // تعديل
@@ -3197,6 +3517,7 @@ async function saveRiwaya() {
   }
   if(error){showToast('خطأ: '+error.message,true);return;}
   showToast('✓ تم الحفظ');
+  await link.save();
   closeModal('modal-riwaya');
   document.querySelector('#modal-riwaya .modal h3').textContent = '+ إضافة شيخ رواية';
   if(detailSheikhId) await loadDetailRiwaya(detailSheikhId);
@@ -3204,8 +3525,13 @@ async function saveRiwaya() {
 
 async function deleteRiwaya(id) {
   if(!confirm('حذف شيخ الرواية هذا؟'))return;
-  await sb.from('sheikh_riwaya').delete().eq('id',id);
+  const{data:old}=await sb.from('sheikh_riwaya').select('*').eq('id',id).single();
+  const link=old&&old.rawi_name?await tlReview('riwaya',old.sheikh_id,old,null):{save:async()=>{}};
+  if(!link)return;
+  const{error}=await sb.from('sheikh_riwaya').delete().eq('id',id);
+  if(error){showToast('خطأ: '+error.message,true);return;}
   showToast('✓ تم الحذف');
+  await link.save();
   if(detailSheikhId) await loadDetailRiwaya(detailSheikhId);
 }
 
